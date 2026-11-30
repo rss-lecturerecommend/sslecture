@@ -1,0 +1,91 @@
+[
+  {
+    "job_id": "425199",
+    "company": "LINE Financial Corp.",
+    "title": "Fintech Data Scientist/Engineer",
+    "department": "AI융합학부",
+    "skills": [
+      "AI 모델링",
+      "데이터 분석",
+      "예측 모델 개발"
+    ],
+    "tech_stack": [
+      "Python",
+      "SQL",
+      "ML",
+      "DL"
+    ],
+    "additional_skills": [
+      "MLOps",
+      "모델 서빙",
+      "스트리밍 데이터 처리"
+    ],
+    "url": "https://inthiswork.com/archives/425199",
+    "source": "인디스워크",
+    "extraction_method": "web_page_summary",
+    "detail_verified": true
+  },
+  {
+    "job_id": "425223",
+    "company": "토스뱅크",
+    "title": "QA Specialist",
+    "department": "컴퓨터공학과",
+    "skills": [
+      "소프트웨어 품질 검증",
+      "테스트케이스 설계"
+    ],
+    "tech_stack": [
+      "Jira",
+      "TestRail",
+      "Swagger"
+    ],
+    "additional_skills": [
+      "DB 활용",
+      "API 테스트"
+    ],
+    "url": "https://inthiswork.com/archives/425223",
+    "source": "인디스워크",
+    "extraction_method": "web_page_summary",
+    "detail_verified": true
+  },
+  {
+    "job_id": "425184",
+    "company": "PFC Technologies",
+    "title": "Security Operation Engineer",
+    "department": "융합보안공학과",
+    "skills": [
+      "보안 운영",
+      "취약점 점검",
+      "네트워크 이해"
+    ],
+    "tech_stack": [
+      "Linux",
+      "Windows",
+      "Python",
+      "Shell"
+    ],
+    "additional_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "정보보안기사"
+    ],
+    "url": "https://inthiswork.com/archives/425184",
+    "source": "인디스워크",
+    "extraction_method": "web_page_summary",
+    "detail_verified": true
+  },
+  {
+    "job_id": "425261",
+    "company": "에임인텔리전스",
+    "title": "Product Designer",
+    "department": "서비스디자인공학과",
+    "skills": null,
+    "tech_stack": null,
+    "additional_skills": null,
+    "url": "https://inthiswork.com/archives/425261",
+    "source": "인디스워크",
+    "extraction_method": "web_page_summary",
+    "detail_verified": false
+  }
+]

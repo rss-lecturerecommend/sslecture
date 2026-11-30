@@ -249,10 +249,10 @@ select:focus,.input:focus{border-color:var(--violet);outline:none}
 /* ---------- 데이터: data/ 폴더의 CSV를 불러와 화면용 구조로 바꿈 ---------- */
 const DATA_DIR = "data/";
 const FILES = {
-  courses: "course_features.csv", depts: "department.csv", jobs: "job.csv", jobDept: "job_dept.csv",
-  jobTrack: "job_track.csv", tracks: "track.csv",
+  courses: "course_features.csv", depts: "department.csv", careers: "career_info.csv",
+  jobTrack: "job_track.csv", tracks: "track.csv", kmooc: "kmooc_courses.csv",
   comps: "example_ncs_competency.csv", courseComp: "example_course_competency.csv",
-  jobComp: "example_job_competency.csv", kmooc: "example_kmooc_courses.csv",
+  jobComp: "example_job_competency.csv",
 };
 const TARGET_DEPTS = ["D01", "D02", "D03", "D04"];
 let D, COURSE;
@@ -304,17 +304,21 @@ async function loadData(){
   const trackDept = Object.fromEntries(raw.tracks.map(t => [t.track_id, t.dept_id]));
   const jobComp = {};
   raw.jobComp.forEach(r => (jobComp[r.job_id] ||= []).push(r.competency_id));
-  const jobs = Object.fromEntries(raw.jobs.map(j => {
-    const dp = new Set(raw.jobDept.filter(r => r.job_id === j.job_id).map(r => r.dept_id));
-    const links = raw.jobTrack.filter(r => r.job_id === j.job_id);
+  const deptId = Object.fromEntries(Object.entries(depts).map(([id, n]) => [n, id]));
+  const jobs = Object.fromEntries(raw.careers.filter(j => j.type === "직무").map(j => {
+    const dp = new Set(j.dept.split(",").map(s => deptId[s.trim()]).filter(Boolean));
+    const links = raw.jobTrack.filter(r => r.job_id === j.id);
     links.filter(r => r.link_type === "명시").forEach(r => dp.add(trackDept[r.track_id]));
-    return [j.job_id, {n: j.job_name, d: j.description || "", dp: [...dp], tr: links.map(r => r.track_id), k: jobComp[j.job_id] || []}];
+    return [j.id, {n: j.name, d: j.description || "", f: j.field || "", ex: j.examples || "",
+                   dp: [...dp], tr: links.map(r => r.track_id), k: jobComp[j.id] || []}];
   }));
   D = {
     depts, courses, jobs,
     tracks: Object.fromEntries(raw.tracks.map(t => [t.track_id, {n: t.track_name, dp: t.dept_id}])),
     comps: Object.fromEntries(raw.comps.map(r => [r.competency_id, r.competency_name])),
-    kmooc: raw.kmooc.map(r => ({c: r.course_id, n: r.title, org: r.org, w: num(r.weeks), lv: r.level, k: r.competency_ids.split("|").filter(Boolean)})),
+    kmooc: raw.kmooc.map(r => ({c: r.course_id, n: r.title, org: r.org, w: num(r.weeks), lv: r.level || "",
+      url: r.url || "", st: (r.start || "").slice(0, 10), en: (r.end || "").slice(0, 10),
+      k: (r.competency_ids || "").split("|").filter(Boolean)})).filter(m => m.k.length),
   };
   COURSE = Object.fromEntries(D.courses.map(c => [c.c, c]));
 }
@@ -404,7 +408,7 @@ function buildPlan(){
       picks.push(x); cr += x.c.cr || 3; used.add(x.c.c);
     }
     const km = D.kmooc.filter(m => !usedKm.has(m.c))
-      .map(m => ({m, r: R(m.k), f: m.lv === "입문" ? 1 : m.lv === "중급" ? 0.8 : 0.6}))
+      .map(m => ({m, r: R(m.k), f: m.lv === "입문" ? 1 : m.lv === "중급" ? 0.8 : m.lv === "심화" ? 0.6 : 0.8}))
       .map(x => ({...x, s: ALPHA * x.r + BETA * x.f}))
       .filter(x => x.r > 0).sort((a, b) => b.s - a.s).slice(0, 2);
     km.forEach(x => usedKm.add(x.m.c));
@@ -499,7 +503,7 @@ function renderPanel(plan){
       <h3>데이터 안내</h3>
       <ul class="small-list">
         <li>교내 강좌<span>학과 교육과정 ${D.courses.length}개</span></li>
-        <li>외부 강좌<span>K-MOOC 예시 ${D.kmooc.length}개</span></li>
+        <li>외부 강좌<span>K-MOOC ${D.kmooc.length}개</span></li>
         <li>역량 태그<span>NCS 예시 ${Object.keys(D.comps).length}개</span></li>
       </ul>
     </section>`;
@@ -602,7 +606,7 @@ function pageJob(){
     <p class="lede">${esc(deptName(S.dept))} 진로 자료에 나온 직무예요. 들은 과목과 많이 연결된 직무가 먼저 보여요.</p>
     <label class="search" style="margin-bottom:16px"><span aria-hidden="true">⌕</span><input id="jq" type="search" placeholder="직무 찾기" value="${esc(jq)}"></label>
     <div class="job-grid">${jobs.map(j => `<button type="button" class="job" data-job="${j.id}" aria-pressed="${S.job === j.id}">
-      <span class="t">${esc(j.n)}</span>
+      <span class="t">${esc(j.n)}</span>${j.f ? `<span class="hint">${esc(j.f)}</span>` : ""}
       ${j.d ? `<span class="d">${esc(j.d.length > 90 ? j.d.slice(0, 90) + "…" : j.d)}</span>` : ""}
       <span>${j.k.map(k => `<span class="tag">${esc(compName(k))}</span>`).join("")}</span>
       <span class="match">${j.rel ? `들은 과목 ${j.rel}개와 연결` : "아직 연결된 이수 과목 없음"}</span>
@@ -678,12 +682,12 @@ function pageSem(plan, i){
     }).join("") : `<div class="empty">이번 학기에 개설되는 과목 중 부족한 역량과 연결된 과목이 없어요. K-MOOC 강좌로 채워 보세요.</div>`}
   </section>
   <section class="card">
-    <div class="section-h"><h2>K-MOOC 강좌</h2><span class="tag teal">예시 데이터</span></div>
+    <div class="section-h"><h2>K-MOOC 강좌</h2><span class="tag teal">역량 태그는 예시</span></div>
     <p class="lede">학교 수업으로 채우기 어려운 역량을 온라인으로 보완해요. 시간 제약 없이 들을 수 있어요.</p>
     ${sm.km.map(x => `<div class="rec">
       <div class="score teal"><span><b>${Math.round(x.s * 100)}</b><small>점</small></span></div>
-      <div><div class="nm">${esc(x.m.n)}</div>
-        <div class="meta">${esc(x.m.org)}, ${x.m.w}주, ${x.m.lv}</div>
+      <div><div class="nm">${x.m.url ? `<a href="${esc(x.m.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.m.n)}</a>` : esc(x.m.n)}</div>
+        <div class="meta">${[esc(x.m.org), x.m.w ? x.m.w + "주" : "", x.m.lv, x.m.st ? `${x.m.st} ~ ${x.m.en}` : ""].filter(Boolean).join(", ")}</div>
         <div class="why">${x.m.k.filter(k => j.k.includes(k)).map(k => `<span class="tag teal">${esc(compName(k))}</span>`).join("")}</div></div><div></div>
     </div>`).join("") || `<div class="empty">추천할 K-MOOC 강좌가 없어요.</div>`}
   </section>

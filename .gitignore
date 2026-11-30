@@ -13,3 +13,5 @@ crawler/clean/
 ~$*
 .DS_Store
 Thumbs.db
+out/
+debug.html

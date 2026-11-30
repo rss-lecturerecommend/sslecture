@@ -54,3 +54,5 @@ df = pd.read_parquet("data/korean_it_recruit_dedup.parquet")
 - 역량 안의 스킬: 그 역량으로 분류된 공고 문장 안에 직접 나온 스킬만 연결
 - 공고가 부족한 7개 직무(서비스 디자이너 등)는 직무 설명을 근거로 역량을 지정
 - 다른 데이터(강좌 등)와는 이름이 아니라 `comp_code`, `skill_id`로 연결
+
+`학과_직무_역량_스킬_코드없음.csv`: 위 파일에서 코드 열(job_id, comp_code, skill_id)을 뺀 보기용 버전 (dept, job_name, comp_category, comp_name, skill_name). 다른 데이터와 연결할 때는 코드포함 버전을 사용

@@ -7,7 +7,7 @@
 | `dept_job_competency_skill.csv` | 학과 → 직무 → 표준역량(순위) → 스킬 | job_id, comp_code, skill_id |
 | `kmooc_course_competency_basic.csv` | K-MOOC 강좌 역량 태그 | course_id, comp_code |
 | `kmooc_course_skill.csv` | K-MOOC 강좌 스킬 태그 | course_id, skill_id |
-| `course_competency_basic.csv` | 교내 강좌 296개(전공·타학과 전공·교양) 역량 태그 | course_code, comp_code |
+| `course_competency_basic.csv` | 교내 강좌 196개(전공·교양·로드맵 내 타학과) 역량 태그 | course_code, comp_code |
 | `course_skill.csv` | 교내 강좌 스킬 태그 | course_code, skill_id |
 
 - K-MOOC `course_id`는 `../kmooc_courses.csv`, 교내 강좌 `course_code`는 `../courses.csv`와 연결됩니다.

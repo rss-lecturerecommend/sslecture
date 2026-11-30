@@ -3,11 +3,14 @@
 
 사용법 (crawler 폴더에서)
   python import_timetable.py 수강편람.xlsx 2027 1      # 파일, 개설연도, 학기
-  python import_timetable.py 수강편람.xlsx              # 파일 안에 연도·학기 열이 있으면 생략 가능
+  python import_timetable.py 2026-1.xlsx               # 파일 이름이 '연도-학기'면 생략 가능
+  python import_timetable.py 2025-1.xlsx 2025-2.xlsx 2026-1.xlsx   # 여러 학기를 한 번에
 
+- 결과: crawler/data/offerings.csv → 이어서 python build_web_data.py 를 실행하면 사이트에 반영
 - 같은 연도·학기를 다시 넣으면 그 학기 데이터만 새것으로 바뀌고, 다른 학기는 그대로 남습니다.
 - 시간을 읽지 못한 행은 out/timetable_unparsed.csv 에 모아 두니 확인해 주세요.
-- 교시제(예: 월1,2,3)라면 아래 PERIOD_START, PERIOD_MINUTES를 학교 기준에 맞게 고치세요.
+- 성신여대 포털 '개설강좌조회'의 시간표 표기(예: 월/4-6)를 그대로 읽습니다.
+  교시 기준은 수업계획서로 확인함: 4-6교시 = 12:00~14:50 → 1교시 09:00, 교시당 1시간, 수업 50분
 """
 import re
 import sys
@@ -15,7 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 
-OUT_CSV = Path("..") / "docs" / "data" / "offerings.csv"
+OUT_CSV = Path("data") / "offerings.csv"      # 개설강좌 원본. build_web_data.py가 사이트용 courses.csv로 합침
 UNPARSED = Path("out") / "timetable_unparsed.csv"
 
 PERIOD_START = 9 * 60       # 1교시 시작 (분). 09:00
@@ -29,14 +32,17 @@ COLUMNS = {   # 표준 열 이름: 엑셀에서 찾을 후보 이름(띄어쓰�
     "course_code": ["교과목번호", "학수번호", "과목코드", "교과목코드", "과목번호"],
     "section": ["분반", "분반번호"],
     "course_name": ["교과목명", "과목명", "강좌명"],
-    "dept": ["개설학과", "주관학과", "개설학과(부)", "학과"],
+    "dept": ["개설학과전공", "개설학과", "주관학과", "개설학과(부)", "학과"],
     "completion_type": ["이수구분"],
-    "credit": ["학점"],
+    "credit": ["학점", "학점/이론/실습"],
+    "area": ["영역"],
+    "class_type": ["수업유형"],
     "professor": ["담당교수", "교수명", "교수", "교강사", "담당교원"],
-    "time_text": ["강의시간", "시간", "강의시간/강의실", "요일/시간", "강의시간(강의실)", "수업시간"],
+    "time_text": ["시간표", "강의시간", "시간", "강의시간/강의실", "요일/시간", "강의시간(강의실)", "수업시간"],
     "room": ["강의실", "강의장소"],
-    "limit": ["수강제한", "수강제한사항", "제한사항", "비고"],
-    "capacity": ["정원", "수강정원", "제한인원"],
+    "limit": ["수강안내사항", "수강제한", "수강제한사항", "제한사항", "비고"],
+    "note": ["유형"],
+    "capacity": ["수강정원", "정원", "제한인원"],
 }
 DAYS = "월화수목금토일"
 
@@ -113,15 +119,35 @@ def parse_time(text: str):
         for d in re.findall(rf"[{DAYS}]", days):
             slots.append((d, hm(rng[0]), hm(rng[1])))
     room = rooms[0].strip() if rooms else None
-    return [(d, s, e, room) for d, s, e in slots]
+    # 같은 요일에 겹치는 시간이 여러 번 적힌 경우(예: 화/4-5,화/4-6,화/5-6) 하나로 합침
+    merged = []
+    for d, s, e in sorted(set(slots), key=lambda x: (DAYS.index(x[0]), x[1])):
+        if merged and merged[-1][0] == d and s <= merged[-1][2]:
+            merged[-1] = (d, merged[-1][1], max(e, merged[-1][2]))
+        else:
+            merged.append((d, s, e))
+    return [(d, s, e, room) for d, s, e in merged]
 
 
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    path = sys.argv[1]
-    year = sys.argv[2] if len(sys.argv) > 2 else None
-    sem = sys.argv[3] if len(sys.argv) > 3 else None
+    args = sys.argv[1:]
+    # 파일 여러 개를 이름으로 넘기면(예: 2025-1.xlsx 2025-2.xlsx) 파일 이름에서 연도·학기를 읽음
+    if len(args) > 1 and all(re.search(r"\.(xlsx|xls|csv)$", a, re.I) for a in args):
+        for a in args:
+            m = re.search(r"(20\d{2})\D?([12])", Path(a).name)
+            if not m:
+                print(f"  {a}: 파일 이름에서 연도·학기를 못 찾음(예: 2026-1.xlsx). 건너뜀")
+                continue
+            run(a, m.group(1), m.group(2))
+        return
+    m = re.search(r"(20\d{2})\D?([12])", Path(args[0]).name)
+    run(args[0], args[1] if len(args) > 1 else (m.group(1) if m else None),
+         args[2] if len(args) > 2 else (m.group(2) if m else None))
+
+
+def run(path, year=None, sem=None):
     print(f"[시간표] {path}")
     df = map_columns(read_table(path))
     if year:
@@ -130,6 +156,8 @@ def main():
         df["semester"] = sem
     if "year" not in df or "semester" not in df:
         sys.exit("  연도·학기 열이 없습니다. python import_timetable.py 파일 2027 1 처럼 함께 적어 주세요.")
+    if "credit" in df:
+        df["credit"] = df["credit"].astype(str).str.extract(r"^(\d+(?:\.\d+)?)")[0].astype(float).round().astype("Int64")
     df["semester"] = df["semester"].astype(str).str.extract(r"(\d)")[0]
     df["year"] = df["year"].astype(str).str.extract(r"(\d{4})")[0]
 
@@ -144,9 +172,11 @@ def main():
             rows.append({
                 "year": r["year"], "semester": r["semester"], "course_code": r["course_code"],
                 "section": r.get("section"), "course_name": r.get("course_name"), "dept": r.get("dept"),
+                "completion_type": r.get("completion_type"),
                 "credit": r.get("credit"), "professor": r.get("professor"),
                 "day": d, "start": s, "end": e, "room": r.get("room") or room,
                 "time_text": r.get("time_text"), "limit": r.get("limit"), "capacity": r.get("capacity"),
+                "area": r.get("area"), "class_type": r.get("class_type"), "note": r.get("note"),
             })
     new = pd.DataFrame(rows)
     if OUT_CSV.exists():                      # 같은 연도·학기만 교체
@@ -159,11 +189,16 @@ def main():
 
     if bad:
         UNPARSED.parent.mkdir(exist_ok=True)
-        pd.DataFrame(bad).to_csv(UNPARSED, index=False, encoding="utf-8-sig")
-    n_course = new.dropna(subset=["day"]).groupby(["year", "semester"])["course_code"].nunique()
-    print(f"  → {OUT_CSV}")
-    for (y, s), n in n_course.items():
-        print(f"     {y}년 {s}학기: 시간 정보가 있는 과목 {n}개")
+        b = pd.DataFrame(bad)
+        if UNPARSED.exists():
+            prev = pd.read_csv(UNPARSED, dtype=str)
+            prev = prev[~((prev["year"] == str(year)) & (prev["semester"] == str(sem)))] if year else prev
+            b = pd.concat([prev, b], ignore_index=True)
+        b.to_csv(UNPARSED, index=False, encoding="utf-8-sig")
+    cur = new[(new["year"] == str(year)) & (new["semester"] == str(sem))]
+    print(f"  → {OUT_CSV}: {year}년 {sem}학기 과목 {cur['course_code'].nunique()}개, "
+          f"분반 {cur.drop_duplicates(['course_code', 'section']).shape[0]}개 "
+          f"(시간 있음 {cur.dropna(subset=['day'])['course_code'].nunique()}개)")
     if bad:
         print(f"  ⚠ 시간을 읽지 못한 행 {len(bad)}개 → {UNPARSED} (원격·집중수업이거나 형식이 다른 경우)")
 

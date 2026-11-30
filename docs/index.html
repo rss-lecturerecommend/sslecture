@@ -165,6 +165,17 @@ select:focus,.input:focus{border-color:var(--violet);outline:none}
 .tt-cell{border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .tt-block{position:absolute;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.35;overflow:hidden;color:var(--ink)}
 .tt-block b{display:block;font-size:12.5px}
+.track-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.track-card{border:1px solid var(--line);border-radius:var(--r-md);padding:14px}
+.tbar{height:7px;border-radius:7px;background:var(--line);margin-top:8px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--violet);border-radius:7px}
+.offer{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+.offer.muted{color:var(--muted)}
+.offer-label{display:inline-block;font-size:11px;font-weight:700;color:var(--teal);background:var(--teal-tint);border-radius:6px;padding:1px 7px;margin-right:6px}
+.plan-sem{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.plan-sem:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.plan-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.7fr);gap:14px;padding:12px 0;border-top:1px dashed var(--line)}
+.plan-row:first-child{border-top:0}
 .notice{font-size:12.5px;color:var(--amber);background:var(--amber-tint);border-radius:10px;padding:10px 14px}
 
 /* ---------- right panel ---------- */
@@ -249,10 +260,12 @@ select:focus,.input:focus{border-color:var(--violet);outline:none}
 /* ---------- 데이터: data/ 폴더의 CSV를 불러와 화면용 구조로 바꿈 ---------- */
 const DATA_DIR = "data/";
 const FILES = {
-  courses: "course_features.csv", depts: "department.csv", careers: "career_info.csv",
-  jobTrack: "job_track.csv", tracks: "track.csv", kmooc: "kmooc_courses.csv",
-  comps: "example_ncs_competency.csv", courseComp: "example_course_competency.csv",
-  jobComp: "example_job_competency.csv",
+  courses: "courses.csv",                 // 교육과정 + 개설강좌(분반·교수·시간) 합친 과목 표
+  trackCourses: "track_courses.csv",      // 트랙별 이수 과목
+  depts: "department.csv", tracks: "track.csv", jobTrack: "job_track.csv",
+  careers: "career_info.csv",             // 진로 직무 + 채용공고 기반 요구 역량·스킬
+  comps: "competency_standard.csv",       // 채용공고 표준역량(코드·이름·키워드)
+  kmooc: "kmooc_courses.csv",
 };
 const TARGET_DEPTS = ["D01", "D02", "D03", "D04"];
 let D, COURSE, OFFER = {};
@@ -285,7 +298,7 @@ async function loadCSV(name, optional = false){
   }
   return parseCSV(await res.text());
 }
-const OPTIONAL_FILES = {offerings: "offerings.csv"};   // 수강편람 시간표: 없으면 시간을 비워 둠
+const OPTIONAL_FILES = {courseComp: "course_competency.csv"};   // 과목별 역량을 직접 정한 표(있으면 키워드 태그 대신 사용)
 const num = v => v === "" || v == null ? null : Math.round(+v);
 
 async function loadData(){
@@ -293,52 +306,72 @@ async function loadData(){
   await Promise.all(Object.entries(FILES).map(async ([k, f]) => { raw[k] = await loadCSV(f); }));
   await Promise.all(Object.entries(OPTIONAL_FILES).map(async ([k, f]) => { raw[k] = await loadCSV(f, true); }));
   const depts = Object.fromEntries(raw.depts.filter(d => TARGET_DEPTS.includes(d.dept_id)).map(d => [d.dept_id, d.dept_name]));
-  const tagOf = {};
-  raw.courseComp.forEach(r => (tagOf[r.course_code] ||= []).push(r.competency_id));
+
+  /* 표준역량: 과목명·해설·K-MOOC 강좌명에 키워드가 있으면 그 역량을 다루는 것으로 봄 */
+  const comps = raw.comps.map(r => ({code: r.code, name: r.name, group: r.group,
+    kw: (r.keywords || "").split("|").filter(Boolean).map(w => w.toLowerCase())}));
+  const tagText = text => { const t = text.toLowerCase(); return comps.filter(c => c.kw.some(w => t.includes(w))).map(c => c.code).slice(0, 6); };
+  const manual = {};
+  raw.courseComp.forEach(r => (manual[r.course_code] ||= []).push(r.code || r.competency_id));
+
+  const toMin = t => { const [h, m] = (t || "").split(":").map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+  OFFER = {};
   const courses = raw.courses.map(r => {
-    const dp = TARGET_DEPTS.filter(id => r["rec_" + depts[id]] === "1");
-    if (r.course_code.startsWith("GE")) dp.splice(0, dp.length, ...TARGET_DEPTS);   // 교양 지정과목은 모든 학과
+    const scope = r.scope || "학과";
+    const dp = scope === "학과" ? TARGET_DEPTS.filter(id => r["rec_" + depts[id]] === "1") : [...TARGET_DEPTS];
+    // 개설 기록: 학기·분반별 교수·시간
+    let offs = []; try { offs = JSON.parse(r.offerings || "[]"); } catch(e){}
+    offs.forEach(o => {
+      ((OFFER[o.t] ||= {})[r.course_code] ||= []).push({sec: o.s, prof: o.p, type: o.ty, text: "",
+        slots: o.sl.map(([d, a, b]) => ({d, st: toMin(a), en: toMin(b), room: o.r || ""})).filter(x => x.st != null)});
+    });
     return {
-      c: r.course_code, n: r.course_name, dp, cr: num(r.credit), g: num(r.grade), s: r.semester || null,
+      c: r.course_code, n: r.course_name, dp, scope, other: scope === "타학과", mj: r.major || "",
+      cr: num(r.credit), g: num(r.grade), s: r.semester || null,
       t: r.completion_type || null, op: r.status === "운영" ? 1 : 0, ty: r.course_type, od: r.dept,
       tr: Object.keys(r).filter(k => k.startsWith("track_") && r[k] === "1").map(k => k.slice(6)),
-      k: tagOf[r.course_code] || [], d: r.description || "",
+      k: manual[r.course_code] || tagText(`${r.course_name} ${r.description || ""}`), d: r.description || "",
       nk: r.course_name.replace(/\s/g, "").toLowerCase(),                       // 같은 이름 판별용
       eq: (r.equivalent_codes || "").split("|").map(s => s.trim()).filter(Boolean), // 동일과목(번호만 다른 과목)
       y: r.offered_years ? r.offered_years.split("|").map(x => +x.trim()) : [],
     };
   }).filter(c => c.dp.length);
+
+  /* 직무: 진로 정보 + 채용공고에서 뽑은 요구 역량(비율)·스킬 */
   const trackDept = Object.fromEntries(raw.tracks.map(t => [t.track_id, t.dept_id]));
-  const jobComp = {};
-  raw.jobComp.forEach(r => (jobComp[r.job_id] ||= []).push(r.competency_id));
   const deptId = Object.fromEntries(Object.entries(depts).map(([id, n]) => [n, id]));
   const jobs = Object.fromEntries(raw.careers.filter(j => j.type === "직무").map(j => {
     const dp = new Set(j.dept.split(",").map(s => deptId[s.trim()]).filter(Boolean));
     const links = raw.jobTrack.filter(r => r.job_id === j.id);
     links.filter(r => r.link_type === "명시").forEach(r => dp.add(trackDept[r.track_id]));
+    const req = (j.required_competencies || "").split("|").filter(Boolean).map((x, i, arr) => {
+      const [code, p] = x.split(":"); return {code, w: p ? +p / 100 : (arr.length - i) / arr.length};
+    });
+    const top = req.sort((a, b) => b.w - a.w).slice(0, 6);
     return [j.id, {n: j.name, d: j.description || "", f: j.field || "", ex: j.examples || "",
-                   dp: [...dp], tr: links.map(r => r.track_id), k: jobComp[j.id] || []}];
+      dp: [...dp], tr: links.map(r => r.track_id), k: top.map(x => x.code),
+      w: Object.fromEntries(top.map(x => [x.code, x.w])),
+      posts: num(j.matched_postings), basis: j.competency_basis || "",
+      skills: (j.hard_skills_top10 || "").split("|").filter(Boolean).map(x => x.split(":")[0]),
+      example: j.is_example === "1"}];
   }));
+
+  /* 트랙별 이수 과목 */
+  const trackCourses = {};
+  raw.trackCourses.forEach(r => (trackCourses[r.track_id] ||= []).push({c: r.course_code, n: r.course_name,
+    nk: (r.course_name || "").replace(/\s/g, "").toLowerCase(), sel: r.selection_rule || "", g: num(r.year_level)}));
+
   D = {
-    depts, courses, jobs,
+    depts, courses, jobs, trackCourses,
     tracks: Object.fromEntries(raw.tracks.map(t => [t.track_id, {n: t.track_name, dp: t.dept_id}])),
-    comps: Object.fromEntries(raw.comps.map(r => [r.competency_id, r.competency_name])),
+    comps: Object.fromEntries(comps.map(c => [c.code, c.name])), compExample: raw.comps.some(r => r.is_example === "1"),
     kmooc: raw.kmooc.map(r => ({c: r.course_id, n: r.title, org: r.org, w: num(r.weeks), lv: r.level || "",
       url: r.url || "", st: (r.start || "").slice(0, 10), en: (r.end || "").slice(0, 10),
-      k: (r.competency_ids || "").split("|").filter(Boolean)})).filter(m => m.k.length),
+      k: tagText(r.title)})).filter(m => m.k.length),
   };
   COURSE = Object.fromEntries(D.courses.map(c => [c.c, c]));
-  OFFER = {};
-  const toMin = t => { const [h, m] = (t || "").split(":").map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
-  raw.offerings.forEach(r => {
-    const term = `${r.year}-${r.semester}`;
-    const secs = ((OFFER[term] ||= {})[r.course_code] ||= []);
-    let s = secs.find(x => x.sec === r.section);
-    if (!s) secs.push(s = {sec: r.section || "", prof: r.professor || "", text: r.time_text || "", slots: []});
-    const st = toMin(r.start), en = toMin(r.end);
-    if (r.day && st != null && en != null) s.slots.push({d: r.day, st, en, room: r.room || ""});
-  });
 }
+const TRACK_BONUS = 0.3;   // 진행 중인 트랙의 남은 과목에 더하는 점수
 const TOTAL_GRAD = 130, TARGET_CREDIT = 15, MAX_CREDIT = 18, ALPHA = 0.8, BETA = 0.2;
 
 /* ---------- 상태 ---------- */
@@ -379,7 +412,69 @@ function semesters(){
 
 /* ---------- 학과 과목 ---------- */
 const deptCourses = () => D.courses.filter(c => c.dp.includes(S.dept));
-const takenCredits = () => S.taken.reduce((a, c) => a + (COURSE[c]?.cr || 0), 0);
+/* 들은 과목: 이름이 같은 과목은 한 과목으로 셈 */
+const takenUnique = () => { const seen = new Set(); return S.taken.filter(c => {
+  const k = COURSE[c]?.nk || c; if (seen.has(k)) return false; seen.add(k); return true; }); };
+const takenCredits = () => takenUnique().reduce((a, c) => a + (COURSE[c]?.cr || 0), 0);
+const visible = c => c.op;                               // 현재 운영 중인 과목만
+
+/* 트랙 진행 상황: 들은 과목 이름으로 판단. '6개 선택' 같은 선택 이수 트랙은 필요한 개수로 계산 */
+const takenNames = () => new Set(S.taken.map(c => COURSE[c]?.nk).filter(Boolean));
+function trackStatus(tid){
+  const list = D.trackCourses[tid] || [], names = takenNames();
+  const fixed = list.filter(x => !x.sel), sel = list.filter(x => x.sel);
+  const need = fixed.length + [...new Set(sel.map(x => x.sel))].reduce((a, r) => a + (+(r.match(/(\d+)\s*개/) || [0, 0])[1]), 0);
+  const done = fixed.filter(x => names.has(x.nk)).length + Math.min(sel.filter(x => names.has(x.nk)).length,
+    need - fixed.length);
+  return {list, need: need || list.length, done, selective: sel.length > 0,
+    left: list.filter(x => !names.has(x.nk))};
+}
+const deptTracks = () => Object.entries(D.tracks).filter(([, t]) => t.dp === S.dept).map(([id]) => id);
+/* 진행 중인 트랙(일부만 들은 트랙)의 남은 과목 이름 → 트랙 ID */
+function unfinishedTrackCourses(){
+  const map = {};
+  deptTracks().forEach(tid => { const st = trackStatus(tid);
+    if (st.done > 0 && st.done < st.need) st.left.forEach(x => (map[x.nk] ||= []).push(tid)); });
+  return map;
+}
+
+/* 이수 과목 목록: 같은 이름의 과목(학과·연도별 번호만 다른 과목)은 한 줄로, 미편성 과목은 숨김 */
+function courseGroups(){
+  const groups = {};
+  deptCourses().forEach(c => (groups[c.nk] ||= []).push(c));
+  const own = c => c.od === deptName(S.dept) ? 3 : c.od === "IT융합대학 공통" ? 2 : c.other ? 0 : 1;
+  return Object.values(groups).map(members => {
+    const live = members.filter(visible);
+    if (!live.length) return null;
+    const rep = [...live].sort((a, b) => own(b) - own(a) || Math.max(0, ...b.y) - Math.max(0, ...a.y))[0];
+    return {rep, codes: members.map(c => c.c)};
+  }).filter(Boolean);
+}
+
+/* 개설 기록(offerings.csv): 그 학기 수강편람이 있으면 그것, 없으면 같은 학기(1·2학기)의 가장 최근 기록 */
+const TERM_NAME = t => t.replace("-", "년 ") + "학기";
+function offerInfo(c, year, sem){
+  const find = codes => Object.keys(OFFER).filter(t => (sem ? t.endsWith("-" + sem) : true) && codes.some(x => OFFER[t][x])).sort();
+  let codes = [c.c], terms = find(codes);                 // 그 과목 번호의 기록을 먼저,
+  if (!terms.length && c.eq?.length){ codes = c.eq; terms = find(codes); }   // 없으면 동일과목(예전 번호) 기록
+  if (!terms.length) return null;
+  const exact = year && terms.includes(`${year}-${sem}`);
+  const term = exact ? `${year}-${sem}` : terms[terms.length - 1];
+  const secs = codes.flatMap(x => OFFER[term][x] || []);
+  return {term, exact, secs};
+}
+const hhmm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+function secText(s){
+  const time = s.slots.length ? s.slots.map(x => `${x.d} ${hhmm(x.st)}~${hhmm(x.en)}`).join(", ") : (s.text || "시간 미정");
+  return [s.sec && `${s.sec}분반`, s.prof, time, s.type && s.type !== "일반" ? s.type : ""].filter(Boolean).join(" ");
+}
+function offerHtml(c, year, sem, max = 3){
+  const o = offerInfo(c, year, sem);
+  if (!o) return `<div class="offer muted">개설 기록 없음</div>`;
+  const label = o.exact ? `${TERM_NAME(o.term)} 수강편람` : `최근 개설 ${TERM_NAME(o.term)} 기준`;
+  const list = o.secs.slice(0, max).map(secText).map(esc).join("<br>");
+  return `<div class="offer"><span class="offer-label">${label}</span>${list}${o.secs.length > max ? `<br>외 ${o.secs.length - max}개 분반` : ""}</div>`;
+}
 const jobOf = () => S.job ? D.jobs[S.job] : null;
 
 function jobsForDept(){
@@ -409,20 +504,26 @@ function buildPlan(){
   const take = c => { used.add(c.c); usedNames.add(c.nk); c.eq.forEach(e => used.add(e)); };
   const blocked = c => used.has(c.c) || usedNames.has(c.nk) || c.eq.some(e => used.has(e));
   S.taken.forEach(code => { const c = COURSE[code]; if (c) take(c); else used.add(code); });
+  const unfinishedNow = unfinishedTrackCourses();
   return semesters().map(sm => {
     const before = {...level};
+    const trackLeft = Object.fromEntries(Object.entries(unfinishedNow).filter(([nk]) => !usedNames.has(nk)));  // 진행 중인 트랙의 남은 과목은 우선 추천
     const offered = OFFER[`${sm.year}-${sm.sem}`];   // 이 학기 수강편람이 있으면 실제 개설 과목만
     const g = Object.fromEntries(j.k.map(k => [k, Math.max((5 - level[k]) / 4, 0.05)]));
     const sumG = Object.values(g).reduce((a, b) => a + b, 0);
-    const R = tags => j.k.reduce((a, k) => a + (tags.includes(k) ? g[k] : 0), 0) / sumG;
+    /* 역량 가중치 = 취약도 g × 채용공고 요구 비율 w */
+    const W = k => g[k] * (j.w?.[k] ?? 1);
+    const sumW = j.k.reduce((a, k) => a + W(k), 0);
+    const R = tags => j.k.reduce((a, k) => a + (tags.includes(k) ? W(k) : 0), 0) / sumW;
     /* 학습 적합도: 학년이 맞을수록, 우리 학과(또는 단과대 공통) 과목일수록 높음 */
-    const own = c => c.od === deptName(S.dept) || c.od === "IT융합대학 공통" ? 1 : 0.8;
+    const own = c => c.od === deptName(S.dept) || c.od === "IT융합대학 공통" ? 1 : c.other ? 0.6 : 0.8;
     const F = c => (c.g == null ? 0.5 : c.g === sm.grade ? 1 : c.g < sm.grade ? 0.75 : 0.3) * own(c);
     const cand = deptCourses()
       .filter(c => c.op && c.s && !blocked(c) && (c.g == null || c.g <= sm.grade + 1)
         && (offered ? c.c in offered : semesterMatch(c, sm.sem)))
-      .map(c => { const r = R(c.k), f = F(c); return {c, r, f, s: ALPHA * r + BETA * f}; })
-      .filter(x => x.r >= 0.08)
+      .map(c => { const r = R(c.k), f = F(c), tk = trackLeft[c.nk];
+        return {c, r, f, track: tk, s: ALPHA * r + BETA * f + (tk ? TRACK_BONUS : 0)}; })
+      .filter(x => x.r >= 0.08 || x.track)
       .sort((a, b) => b.s - a.s);
     const picks = []; let cr = 0;
     for (const x of cand){                       // 점수순이라 같은 이름이면 우리 학과 과목(적합도↑)이 먼저 뽑힘
@@ -438,23 +539,6 @@ function buildPlan(){
     picks.forEach(x => { if (!S.excluded.includes(x.c.c)) x.c.k.forEach(k => { if (k in level) level[k] = Math.min(5, level[k] + 0.75); }); });
     km.forEach(x => x.m.k.forEach(k => { if (k in level) level[k] = Math.min(5, level[k] + 0.5); }));
     return {...sm, picks, km, before, after: {...level}};
-  });
-}
-
-/* ---------- 시간표 배치: 수강편람(offerings.csv)에 있는 실제 시간만 사용 ---------- */
-const DAYS = ["월","화","수","목","금","토"];
-function layout(picks, sm){
-  const term = `${sm.year}-${sm.sem}`, busy = [];
-  const clash = sl => sl.some(a => busy.some(b => a.d === b.d && a.st < b.en && b.st < a.en));
-  return picks.map(x => {
-    const secs = OFFER[term]?.[x.c.c];
-    if (!secs) return {x, slots: [], why: "수강편람에 시간 정보 없음"};
-    const timed = secs.filter(s => s.slots.length);
-    if (!timed.length) return {x, slots: [], why: secs[0].text ? `시간 미정 (${secs[0].text})` : "시간 미정", sec: secs[0]};
-    const ok = timed.find(s => !clash(s.slots));        // 분반이 여러 개면 다른 과목과 겹치지 않는 분반
-    if (!ok) return {x, slots: [], why: `모든 분반(${timed.length}개)이 다른 과목과 시간이 겹침`};
-    busy.push(...ok.slots);
-    return {x, slots: ok.slots, sec: ok, alt: timed.length - 1};
   });
 }
 
@@ -486,7 +570,7 @@ function renderNav(plan){
   const sems = plan.map((sm, i) => `<li><button type="button" data-go="sem${i}" ${S.page === "sem" + i ? 'aria-current="page"' : ""} aria-disabled="${!S.job}">
       <span class="dot">${i + 1}</span><span>${sm.year}년 ${sm.sem}학기<span class="sub">${sm.grade}학년 ${sm.sem}학기</span></span></button></li>`).join("");
   document.getElementById("nav-sem").innerHTML = (sems || `<li><button type="button" aria-disabled="true"><span class="dot">·</span><span>정보를 입력하면<span class="sub">남은 학기가 나타나요</span></span></button></li>`)
-    + `<li><button type="button" data-go="tt" ${S.page === "tt" ? 'aria-current="page"' : ""} aria-disabled="${!S.job}"><span class="dot">▦</span><span>시간표<span class="sub">추천 과목 모아 보기</span></span></button></li>`;
+    + `<li><button type="button" data-go="tt" ${S.page === "tt" ? 'aria-current="page"' : ""} aria-disabled="${!S.job}"><span class="dot">▦</span><span>수강 계획<span class="sub">학기별 강좌 모아 보기</span></span></button></li>`;
 }
 
 function renderPanel(plan){
@@ -506,7 +590,7 @@ function renderPanel(plan){
       <div class="name">${S.dept ? esc(deptName(S.dept)) : "학과를 골라주세요"}</div>
       <div class="sub">${S.adm ? `${S.adm}학번` : "학번 미입력"}${S.grade ? `, 다음 학기 ${S.grade}학년 ${S.sem}학기` : ""}</div>
       <dl class="kv">
-        <dt>이수 과목</dt><dd>${S.taken.length}과목</dd>
+        <dt>이수 과목</dt><dd>${takenUnique().length}과목</dd>
         <dt>이수 학점</dt><dd>${cr}학점</dd>
         <dt>희망 직무</dt><dd>${j ? esc(j.n) : "-"}</dd>
         <dt>추천 학점 합계</dt><dd>${j ? recCr + "학점" : "-"}</dd>
@@ -519,13 +603,16 @@ function renderPanel(plan){
         <p class="hint" style="margin:8px 0 0">옅은 막대는 2점 이하로 보완이 필요한 역량이에요.</p>`
         : `<p class="hint" style="margin:0">희망 직무를 고르면 직무 역량이 나타나요.</p>`}
     </section>
+    ${S.dept && deptTracks().length ? `<section><h3>트랙 진행</h3><ul class="small-list">${deptTracks().map(tid => { const st = trackStatus(tid);
+      return `<li>${esc(D.tracks[tid].n)}<span>${st.done}/${st.need}</span></li>`; }).join("")}</ul></section>` : ""}
     <section>
       <h3>데이터 안내</h3>
       <ul class="small-list">
-        <li>교내 강좌<span>학과 교육과정 ${D.courses.length}개</span></li>
+        <li>교내 강좌<span>${D.courses.length}개 (교양·타학과 포함)</span></li>
         <li>외부 강좌<span>K-MOOC ${D.kmooc.length}개</span></li>
-        <li>역량 태그<span>NCS 예시 ${Object.keys(D.comps).length}개</span></li>
-        <li>강의 시간<span>${Object.keys(OFFER).length ? Object.keys(OFFER).sort().map(t => t.replace("-", "년 ") + "학기").join(", ") : "수강편람 없음"}</span></li>
+        <li>역량<span>채용공고 표준역량 ${Object.keys(D.comps).length}개${D.compExample ? "(예시)" : ""}</span></li>
+        <li>강의 시간<span>${(() => { const t = Object.keys(OFFER).sort(), f = x => x.replace("-", "년 ") + "학기";
+          return !t.length ? "수강편람 없음" : t.length === 1 ? f(t[0]) : `${f(t[0])}~${f(t[t.length - 1])}`; })()}</span></li>
       </ul>
     </section>`;
 }
@@ -538,12 +625,13 @@ function pageInfo(){
   <section class="hero">
     <p class="kicker">교내 강좌와 K-MOOC를 함께</p>
     <h1>희망 직무에 맞춰 남은 학기의 강좌를 한 학기씩 추천해 드려요</h1>
-    <p>학과와 학번, 들은 과목, 희망 직무와 역량 자기평가를 입력하면 부족한 역량을 채우는 강좌를 학기별로 보여 주고, 마지막에 시간표로 정리해 드려요.</p>
+    <p>학과와 학번, 들은 과목, 희망 직무와 역량 자기평가를 입력하면 부족한 역량을 채우는 강좌를 학기별로 보여 주고, 마지막에 학기별 수강 계획으로 정리해 드려요.</p>
   </section>
   <section class="card">
     <h2>기본 정보</h2>
     <p class="lede">학과와 학번에 따라 고를 수 있는 과목과 직무가 달라져요.</p>
     <div class="field"><span class="label" id="lbDept">학과</span>
+      <span class="hint">예전 학과명으로 입학했다면 지금 학과를 고르세요. 서비스·디자인공학과는 서비스디자인공학과, 정보시스템공학과는 AI융합학부예요.</span>
       <div class="dept-grid" role="group" aria-labelledby="lbDept">
         ${Object.entries(D.depts).map(([id, n]) => `<button type="button" class="choice" data-dept="${id}" aria-pressed="${S.dept === id}">
           <b>${n}</b><span>과목 ${D.courses.filter(c => c.dp.includes(id)).length}개</span></button>`).join("")}
@@ -564,28 +652,39 @@ function pageInfo(){
 }
 
 /* ----- 2. 이수 과목 ----- */
-let q = "", gFilter = 0, showAll = false;
-/* 내 학번 이후 교육과정에 편성된 과목(교양 지정과목 포함) */
-const myEra = c => !c.y.length || c.y.some(y => y >= S.adm);
+let q = "", gFilter = 0, trackFilter = null;
+function trackCards(){
+  const ids = deptTracks(); if (!ids.length) return "";
+  return `<section class="card">
+    <h2 style="font-size:17px">${esc(deptName(S.dept))} 트랙</h2>
+    <p class="lede">트랙을 모두 이수했다면 '트랙 과목 모두 선택'을 누르세요. 일부만 들었다면 목록에서 직접 고르면, 남은 트랙 과목을 먼저 추천해 드려요.</p>
+    <div class="track-grid">${ids.map(tid => { const st = trackStatus(tid), t = D.tracks[tid];
+      return `<div class="track-card">
+        <div class="row between"><b>${esc(t.n)}</b><span class="hint">${st.done}/${st.need}과목</span></div>
+        <div class="tbar"><i style="width:${Math.min(100, st.done / st.need * 100)}%"></i></div>
+        <div class="row" style="gap:6px;margin-top:8px">
+          ${st.selective ? `<span class="hint">선택 이수 트랙이라 들은 과목을 직접 골라 주세요</span>`
+            : `<button class="btn btn-ghost btn-sm" type="button" data-track-take="${tid}">${st.done >= st.need ? "트랙 이수 해제" : "트랙 과목 모두 선택"}</button>`}
+          <button class="btn btn-ghost btn-sm" type="button" data-track-filter="${tid}" aria-pressed="${trackFilter === tid}">${trackFilter === tid ? "전체 목록 보기" : "트랙 과목만 보기"}</button>
+        </div></div>`; }).join("")}</div>
+  </section>`;
+}
 function pageCourses(){
-  return `
+  return `${trackCards()}
   <section class="card">
     <h2>이수 과목</h2>
-    <p class="lede">${esc(deptName(S.dept))}에서 전공으로 인정되는 과목과 교양 지정과목이에요. 들은 과목을 모두 골라 주세요.</p>
+    <p class="lede">${esc(deptName(S.dept))}에서 전공으로 인정되는 과목, 교양 지정과목, 그리고 수학·통계 등 다른 학과 과목이에요. 학과·연도마다 번호만 다른 같은 과목은 한 줄로 묶었어요.</p>
     <div class="sticky-bar">
       <div class="row">
         <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="과목명이나 교과목번호로 찾기" value="${esc(q)}" autocomplete="off"></label>
-        ${S.grade > 1 ? `<button class="btn btn-ghost btn-sm" id="autoTake" type="button" title="학년별로 그 해 교육과정의 우리 학과 핵심전공 과목을 골라요">${S.grade - 1}학년까지 핵심전공 한 번에 고르기</button>` : ""}
+        ${S.grade > 1 ? `<button class="btn btn-ghost btn-sm" id="autoTake" type="button" title="우리 학과 핵심전공 중 지금 학년보다 낮은 학년 과목을 골라요">${S.grade - 1}학년까지 핵심전공 한 번에 고르기</button>` : ""}
       </div>
-      <div class="row between" style="margin-top:12px">
-        <div class="row" style="gap:6px">${["전체","1학년","2학년","3학년","4학년","교양·기타"].map((t, i) => `<button type="button" class="chip" data-g="${i}" aria-pressed="${gFilter === i}">${t}</button>`).join("")}</div>
-        <label class="hint row" style="gap:6px;cursor:pointer"><input type="checkbox" id="showAll" ${showAll ? "checked" : ""} style="accent-color:var(--violet)">${S.adm}학번 이전 교육과정 과목도 보기</label>
-      </div>
+      <div class="row" style="margin-top:12px;gap:6px">${["전체","1학년","2학년","3학년","4학년","교양·타학과"].map((t, i) => `<button type="button" class="chip" data-g="${i}" aria-pressed="${gFilter === i}">${t}</button>`).join("")}</div>
     </div>
     <div class="list" id="clist"></div>
   </section>
   <section class="card">
-    <div class="section-h"><h2 style="font-size:16px">고른 과목 <span id="tcount">${S.taken.length}</span>개, <span id="tcr">${takenCredits()}</span>학점</h2>
+    <div class="section-h"><h2 style="font-size:16px">고른 과목 <span id="tcount">${takenUnique().length}</span>개, <span id="tcr">${takenCredits()}</span>학점</h2>
       <button class="btn btn-ghost btn-sm" id="clearTake" type="button">모두 해제</button></div>
     <div class="tray" id="tray"></div>
   </section>
@@ -594,26 +693,29 @@ function pageCourses(){
 }
 function courseRows(){
   const qq = q.trim().replace(/\s/g, "").toLowerCase();
-  const list = deptCourses().filter(c => {
-    if (!showAll && !myEra(c)) return false;
-    if (qq && !(c.n.replace(/\s/g, "").toLowerCase().includes(qq) || c.c.toLowerCase().includes(qq))) return false;
-    if (gFilter >= 1 && gFilter <= 4) return c.g === gFilter;
-    if (gFilter === 5) return c.g == null;
+  const tnames = trackFilter ? new Set((D.trackCourses[trackFilter] || []).map(x => x.nk)) : null;
+  const list = courseGroups().filter(({rep, codes}) => {
+    if (tnames && !tnames.has(rep.nk)) return false;
+    if (qq && !(rep.nk.includes(qq) || codes.some(x => x.toLowerCase().includes(qq)))) return false;
+    if (gFilter >= 1 && gFilter <= 4) return rep.scope === "학과" && rep.g === gFilter;
+    if (gFilter === 5) return rep.scope !== "학과";
     return true;
   });
   if (!list.length) return `<div class="empty">'${esc(q)}'에 맞는 과목이 없어요. 띄어쓰기 없이 일부만 입력해 보세요.</div>`;
   const groups = {};
-  list.forEach(c => { const k = c.g ? `${c.g}학년` : "교양·기타"; (groups[k] ||= []).push(c); });
+  list.forEach(x => { const k = x.rep.scope === "교양" ? "교양" : x.rep.other ? "타학과(수학·통계 등)" : x.rep.g ? `${x.rep.g}학년` : "기타"; (groups[k] ||= []).push(x); });
   return Object.keys(groups).sort().map(k => `<div class="list-group">${k}, ${groups[k].length}과목</div>` +
-    groups[k].sort((a, b) => (a.s || "").localeCompare(b.s || "") || a.n.localeCompare(b.n, "ko")).map(c => `
-    <label class="item"><input type="checkbox" data-take="${c.c}" ${S.taken.includes(c.c) ? "checked" : ""}>
+    groups[k].sort((a, b) => (a.rep.s || "").localeCompare(b.rep.s || "") || a.rep.n.localeCompare(b.rep.n, "ko")).map(({rep: c, codes}) => `
+    <label class="item"><input type="checkbox" data-take="${c.c}" data-codes="${codes.join(",")}" ${codes.some(x => S.taken.includes(x)) ? "checked" : ""}>
       <span class="grow"><span class="nm">${esc(c.n)}</span>
-      <span class="meta"> ${c.c}${c.cr ? `, ${c.cr}학점` : ""}${c.s ? `, ${c.s}` : ""}</span></span>
-      ${c.t ? `<span class="tag plain">${esc(c.t)}</span>` : ""}${c.op ? "" : `<span class="tag amber">현재 미편성</span>`}
+      <span class="meta"> ${c.c}${codes.length > 1 ? ` 외 ${codes.length - 1}개 번호` : ""}${c.cr ? `, ${c.cr}학점` : ""}${c.s ? `, ${c.s}` : ""}</span>
+      ${offerHtml(c, null, null, 1)}</span>
+      ${c.other ? `<span class="tag amber">${esc(c.mj && c.mj !== c.od ? c.mj : c.od)}</span>` : ""}${c.t ? `<span class="tag plain">${esc(c.t)}</span>` : ""}
     </label>`).join("")).join("");
 }
 function trayHtml(){
-  return S.taken.length ? S.taken.map(c => `<button type="button" data-untake="${c}" aria-label="${esc(COURSE[c]?.n)} 해제">${esc(COURSE[c]?.n || c)} ✕</button>`).join("")
+  const list = takenUnique();
+  return list.length ? list.map(c => `<button type="button" data-untake="${c}" aria-label="${esc(COURSE[c]?.n)} 해제">${esc(COURSE[c]?.n || c)} ✕</button>`).join("")
     : `<span class="hint">아직 고른 과목이 없어요. 신입생이라면 비워 두고 넘어가도 돼요.</span>`;
 }
 
@@ -630,7 +732,8 @@ function pageJob(){
       <span class="t">${esc(j.n)}</span>${j.f ? `<span class="hint">${esc(j.f)}</span>` : ""}
       ${j.d ? `<span class="d">${esc(j.d.length > 90 ? j.d.slice(0, 90) + "…" : j.d)}</span>` : ""}
       <span>${j.k.map(k => `<span class="tag">${esc(compName(k))}</span>`).join("")}</span>
-      <span class="match">${j.rel ? `들은 과목 ${j.rel}개와 연결` : "아직 연결된 이수 과목 없음"}</span>
+      ${j.skills.length ? `<span class="hint">자주 요구하는 스킬: ${esc(j.skills.slice(0, 5).join(", "))}</span>` : ""}
+      <span class="match">${j.rel ? `들은 과목 ${j.rel}개와 연결` : "아직 연결된 이수 과목 없음"}${j.posts ? `, 채용공고 ${j.posts}건 기준` : ""}</span>
     </button>`).join("") || `<div class="empty">찾는 직무가 없어요.</div>`}</div>
   </section>
   <div class="footer-nav"><button class="btn btn-ghost" data-go="courses">이전</button>
@@ -646,12 +749,12 @@ function pageSelf(){
     <p class="lede">들은 과목을 바탕으로 점수를 미리 넣어 두었어요. 스스로 생각하는 수준으로 고쳐 주세요. 점수가 낮을수록 그 역량을 채우는 강좌가 먼저 추천돼요.</p>
     ${j.k.map(k => {
       const n = S.taken.filter(c => COURSE[c]?.k.includes(k)).length;
-      return `<div class="eval"><div><div class="nm">${esc(compName(k))}</div>
+      return `<div class="eval"><div><div class="nm">${esc(compName(k))}${j.w?.[k] ? ` <span class="tag teal">공고 ${Math.round(j.w[k] * 100)}% 요구</span>` : ""}</div>
         <div class="hint">${n ? `관련 과목 ${n}개를 들었어요` : "관련 과목을 아직 듣지 않았어요"}${S.selfTouched[k] ? "" : ", 추천값"}</div></div>
         <div><div class="scale" role="group" aria-label="${esc(compName(k))} 점수">${[1,2,3,4,5].map(v => `<button type="button" data-self="${k}" data-v="${v}" aria-pressed="${S.self[k] === v}">${v}</button>`).join("")}</div>
         <div class="scale-legend"><span>처음 배움</span><span>실무 가능</span></div></div></div>`;
     }).join("")}
-    <p class="formula" style="margin:18px 0 0">NCS 역량과 과목 태그는 아직 예시 데이터예요. 실제 NCS 능력단위로 바꾸면 같은 화면에서 그대로 쓸 수 있어요.</p>
+    <p class="formula" style="margin:18px 0 0">역량은 채용공고에서 뽑은 표준역량이고, 공고에서 많이 요구할수록 추천 점수에 크게 반영돼요. ${D.compExample ? "지금은 예시 데이터예요." : ""}</p>
   </section>
   <div class="footer-nav"><button class="btn btn-ghost" data-go="job">이전</button>
     <button class="btn btn-primary" data-go="sem0">추천 강좌 보기</button></div>`;
@@ -688,7 +791,7 @@ function pageSem(plan, i){
   </section>
   <section class="card">
     <div class="section-h"><h2>교내 강좌</h2><span class="hint">${esc(deptName(S.dept))} 교육과정에서 ${sm.sem}학기 개설 과목</span></div>
-    <p class="lede">점수가 높은 순이에요. 이번 학기에 듣지 않을 과목은 빼 두면 시간표에서도 빠져요.</p>
+    <p class="lede">점수가 높은 순이에요. 이번 학기에 듣지 않을 과목은 빼 두면 수강 계획에서도 빠져요. 교수와 시간은 그 학기 수강편람이 나오기 전까지 최근 같은 학기 개설 기록을 보여 줘요.</p>
     ${sm.picks.length ? sm.picks.map(x => {
       const off = S.excluded.includes(x.c.c);
       const hit = x.c.k.filter(k => j.k.includes(k));
@@ -696,6 +799,8 @@ function pageSem(plan, i){
         <div class="score" title="최종 추천 점수 S"><span><b>${Math.round(x.s * 100)}</b><small>점</small></span></div>
         <div><div class="nm">${esc(x.c.n)}</div>
           <div class="meta">${x.c.c}, ${x.c.cr || "-"}학점, ${x.c.g ? x.c.g + "학년 " : ""}${esc(x.c.t || "")}</div>
+          ${x.track ? `<span class="tag">${x.track.map(t => esc(D.tracks[t].n)).join(", ")} 남은 과목</span>` : ""}${x.c.other ? `<span class="tag amber">${esc(x.c.mj && x.c.mj !== x.c.od ? x.c.mj : x.c.od)} 개설(전공 인정 여부 확인)</span>` : ""}
+          ${offerHtml(x.c, sm.year, sm.sem)}
           <div class="why">${hit.map(k => `<span class="tag">${esc(compName(k))}</span>`).join("")} 보완 ${Math.round(x.r * 100)}%, 적합도 ${Math.round(x.f * 100)}%</div>
           ${x.c.d ? `<p class="desc">${esc(x.c.d)}</p>` : ""}</div>
         <div class="act"><button class="btn btn-ghost btn-sm" type="button" data-ex="${x.c.c}">${off ? "다시 넣기" : "빼기"}</button></div>
@@ -712,61 +817,35 @@ function pageSem(plan, i){
         <div class="why">${x.m.k.filter(k => j.k.includes(k)).map(k => `<span class="tag teal">${esc(compName(k))}</span>`).join("")}</div></div><div></div>
     </div>`).join("") || `<div class="empty">추천할 K-MOOC 강좌가 없어요.</div>`}
   </section>
-  <p class="formula">추천 점수 S = ${ALPHA} × 역량 보완 점수 R + ${BETA} × 학습 적합도 F. R은 자기평가 점수가 낮은 역량을 얼마나 채우는지, F는 학년이 맞는지(K-MOOC는 난이도)로 계산한 예시 값이에요.</p>
+  <p class="formula">추천 점수 S = ${ALPHA} × 역량 보완 점수 R + ${BETA} × 학습 적합도 F. R은 자기평가 점수가 낮은 역량을 얼마나 채우는지, F는 학년과 개설 학과가 맞는지로 계산해요. 진행 중인 트랙의 남은 과목에는 ${TRACK_BONUS}점을 더해 먼저 추천해요.</p>
   <div class="footer-nav">
     <button class="btn btn-ghost" data-go="${i === 0 ? "self" : "sem" + (i - 1)}">이전</button>
-    <button class="btn btn-primary" data-go="${isLast ? "tt" : "sem" + (i + 1)}">${isLast ? "시간표로 정리하기" : `${plan[i + 1].year}년 ${plan[i + 1].sem}학기 보기`}</button>
+    <button class="btn btn-primary" data-go="${isLast ? "tt" : "sem" + (i + 1)}">${isLast ? "학기별 수강 계획 보기" : `${plan[i + 1].year}년 ${plan[i + 1].sem}학기 보기`}</button>
   </div>`;
 }
 
-/* ----- 6. 시간표 ----- */
-const HUES = ["#6C47FF","#0E9384","#D9480F","#2F6FEB","#B4237A","#5F7A00"];
-const fmt = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
-function timetableHtml(sm){
-  const on = sm.picks.filter(x => !S.excluded.includes(x.c.c));
-  const placed = layout(on, sm);
-  const all = placed.flatMap(p => p.slots);
-  const days = all.some(s => s.d === "토") ? DAYS : DAYS.slice(0, 5);
-  const H0 = Math.min(9, ...all.map(s => Math.floor(s.st / 60)));
-  const H1 = Math.max(18, ...all.map(s => Math.ceil(s.en / 60)));
-  const ROW = 54, n = days.length;
-  const hours = []; for (let h = H0; h < H1; h++) hours.push(h);
-  let grid = `<div class="tt-h"></div>` + days.map(d => `<div class="tt-h">${d}</div>`).join("");
-  hours.forEach(h => { grid += `<div class="tt-time" style="height:${ROW}px">${h}:00</div>` + days.map(() => `<div class="tt-cell"></div>`).join(""); });
-  const blocks = placed.flatMap((p, i) => p.slots.map(sl => {
-    const col = HUES[i % HUES.length], di = days.indexOf(sl.d);
-    const top = 41 + (sl.st - H0 * 60) / 60 * ROW, h = (sl.en - sl.st) / 60 * ROW - 4;
-    return `<div class="tt-block" style="top:${top}px;height:${h}px;left:calc(56px + (100% - 56px) / ${n} * ${di} + 3px);width:calc((100% - 56px) / ${n} - 6px);background:color-mix(in srgb, ${col} 16%, var(--surface));border-left:4px solid ${col}"
-      title="${esc(p.x.c.n)} ${esc(p.sec?.sec || "")}분반 ${esc(p.sec?.prof || "")}">
-      <b>${esc(p.x.c.n)}</b>${fmt(sl.st)}~${fmt(sl.en)}${sl.room ? `<br>${esc(sl.room)}` : ""}${p.sec?.sec ? `<br>${esc(p.sec.sec)}분반 ${esc(p.sec.prof)}` : ""}</div>`;
-  })).join("");
-  const none = placed.filter(p => !p.slots.length);
-  return `<div class="tt-wrap"><div class="tt" style="grid-template-columns:56px repeat(${n},minmax(100px,1fr))">${grid}${blocks}</div></div>
-    ${none.length ? `<div style="margin-top:14px"><b style="font-size:14px">시간이 비어 있는 과목</b>
-      <ul class="small-list" style="margin-top:8px">${none.map(p => `<li>${esc(p.x.c.n)}<span>${esc(p.why)}</span></li>`).join("")}</ul></div>` : ""}
-    ${sm.km.length ? `<div style="margin-top:14px"><b style="font-size:14px">온라인(K-MOOC, 시간 자유)</b>
-      <div style="margin-top:6px">${sm.km.map(x => `<span class="tag teal">${esc(x.m.n)}</span>`).join("")}</div></div>` : ""}`;
-}
+/* ----- 6. 학기별 수강 계획 ----- */
 function pageTT(plan){
-  const i = Math.min(S.ttSem, plan.length - 1), sm = plan[i];
-  const on = sm.picks.filter(x => !S.excluded.includes(x.c.c));
+  const sems = plan.map(sm => ({sm, on: sm.picks.filter(x => !S.excluded.includes(x.c.c))}));
+  const total = sems.reduce((a, x) => a + x.on.reduce((b, y) => b + (y.c.cr || 0), 0), 0);
   return `
-  <section class="card no-print">
-    <div class="section-h"><div><h2>추천 강좌 시간표</h2><p class="lede" style="margin:0">학기를 골라 확인하고, 인쇄하면 모든 학기가 한 장씩 출력돼요.</p></div>
-      <button class="btn btn-primary btn-sm" id="printBtn" type="button">시간표 인쇄하기</button></div>
-    <div class="tabs" style="margin-top:16px">${plan.map((p, k) => `<button type="button" class="chip" data-tt="${k}" aria-pressed="${k === i}">${p.year}년 ${p.sem}학기</button>`).join("")}</div>
+  <section class="card">
+    <div class="section-h"><div><h2>학기별 수강 계획</h2>
+      <p class="lede" style="margin:0">${esc(deptName(S.dept))} ${S.adm}학번, 희망 직무 ${esc(jobOf().n)}. 남은 ${plan.length}개 학기에 교내 강좌 ${total}학점을 추천해요.</p></div>
+      <button class="btn btn-primary btn-sm no-print" id="printBtn" type="button">인쇄하기</button></div>
+    ${sems.map(({sm, on}) => `<div class="plan-sem">
+      <div class="section-h"><h2 style="font-size:17px">${sm.year}년 ${sm.sem}학기 <span class="hint">${sm.grade}학년 ${sm.sem}학기</span></h2>
+        <span class="hint">${on.length}과목, ${on.reduce((a, x) => a + (x.c.cr || 0), 0)}학점</span></div>
+      ${on.length ? `<div>${on.map(x => `<div class="plan-row">
+          <div><div class="nm" style="font-weight:700">${esc(x.c.n)}</div>
+            <div class="meta hint">${x.c.c}, ${x.c.cr || "-"}학점${x.c.t ? ", " + esc(x.c.t) : ""}</div></div>
+          <div>${offerHtml(x.c, sm.year, sm.sem, 4)}</div></div>`).join("")}</div>`
+        : `<div class="empty" style="padding:14px">이 학기에 추천된 교내 강좌가 없어요.</div>`}
+      ${sm.km.length ? `<div style="margin-top:10px"><span class="hint">K-MOOC</span>
+        <ul class="small-list" style="margin-top:6px">${sm.km.map(x => `<li>${x.m.url ? `<a href="${esc(x.m.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.m.n)}</a>` : esc(x.m.n)}
+          <span>${[esc(x.m.org), x.m.st ? `${x.m.st} ~ ${x.m.en}` : ""].filter(Boolean).join(", ")}</span></li>`).join("")}</ul></div>` : ""}
+    </div>`).join("")}
   </section>
-  <section class="card no-print">
-    <div class="section-h"><h2>${sm.year}년 ${sm.sem}학기</h2><span class="hint">${on.length}과목, ${on.reduce((a, x) => a + (x.c.cr || 0), 0)}학점</span></div>
-    ${OFFER[`${sm.year}-${sm.sem}`]
-      ? `<p class="formula">${sm.year}년 ${sm.sem}학기 수강편람 기준 시간이에요. 분반이 여러 개면 다른 과목과 겹치지 않는 분반을 골랐어요.</p>`
-      : `<p class="notice">${sm.year}년 ${sm.sem}학기 수강편람이 아직 없어 시간을 비워 두었어요. 수강편람이 나오면 실제 시간으로 채워져요.</p>`}
-    <div style="margin-top:16px">${timetableHtml(sm)}</div>
-  </section>
-  <div class="print-only">
-    <h1 style="font-size:20px;margin:0 0 4px">${esc(deptName(S.dept))} ${S.adm}학번, 희망 직무 ${esc(jobOf().n)}</h1>
-    ${plan.map(p => `<div class="print-sem"><h2 style="margin:18px 0 10px">${p.year}년 ${p.sem}학기 (${p.grade}학년)</h2>${timetableHtml(p)}</div>`).join("")}
-  </div>
   <div class="footer-nav no-print"><button class="btn btn-ghost" data-go="sem${plan.length - 1}">이전</button>
     <button class="btn btn-ghost" data-go="info">입력 정보 바꾸기</button></div>`;
 }
@@ -785,12 +864,8 @@ function render(){
   else if (S.page.startsWith("sem")) m.innerHTML = pageSem(plan, +S.page.slice(3));
   else if (S.page === "tt") m.innerHTML = pageTT(plan);
 }
-function refreshCourses(){
-  document.getElementById("clist").innerHTML = courseRows();
-  document.getElementById("tray").innerHTML = trayHtml();
-  document.getElementById("tcount").textContent = S.taken.length;
-  document.getElementById("tcr").textContent = takenCredits();
-  renderPanel(S.job ? buildPlan() : []);
+function refreshCourses(){            // 체크하면 트랙 진행·목록·프로필이 함께 바뀌므로 화면 전체를 다시 그림
+  const y = window.scrollY; render(); window.scrollTo({top: y});
 }
 
 document.addEventListener("click", e => {
@@ -801,13 +876,26 @@ document.addEventListener("click", e => {
     if (S.dept !== t.dataset.dept){ S.dept = t.dataset.dept; S.taken = []; S.job = null; S.self = {}; S.selfTouched = {}; S.excluded = []; }
     save(); render(); return;
   }
-  if (t.dataset.untake){ S.taken = S.taken.filter(c => c !== t.dataset.untake); save(); refreshCourses(); return; }
+  if (t.dataset.untake){ const k = COURSE[t.dataset.untake]?.nk; S.taken = S.taken.filter(c => c !== t.dataset.untake && COURSE[c]?.nk !== k); save(); refreshCourses(); return; }
   if (t.dataset.g){ gFilter = +t.dataset.g; render(); return; }
+  if (t.dataset.trackFilter){ trackFilter = trackFilter === t.dataset.trackFilter ? null : t.dataset.trackFilter; render(); return; }
+  if (t.dataset.trackTake){
+    const tid = t.dataset.trackTake, st = trackStatus(tid);
+    const reps = Object.fromEntries(courseGroups().map(x => [x.rep.nk, x.rep.c]));
+    if (st.done >= st.need){            // 해제
+      const names = new Set(st.list.map(x => x.nk));
+      S.taken = S.taken.filter(c => !names.has(COURSE[c]?.nk));
+    } else {
+      const have = takenNames();
+      st.list.forEach(x => { if (!have.has(x.nk)) S.taken.push(reps[x.nk] || x.c); });
+    }
+    save(); render(); return;
+  }
   if (t.id === "autoTake"){
-    const g = S.grade || 1, names = new Set(S.taken.map(c => COURSE[c]?.n.replace(/\s/g, "")));
-    deptCourses()
-      .filter(c => c.g && c.g < g && c.t === "핵심전공" && c.y.includes(S.adm + c.g - 1) && (c.od === deptName(S.dept) || c.od === "IT융합대학 공통"))
-      .forEach(c => { const k = c.n.replace(/\s/g, ""); if (!names.has(k)){ names.add(k); S.taken.push(c.c); } });
+    const g = S.grade || 1, names = new Set(S.taken.map(c => COURSE[c]?.nk));
+    courseGroups().map(x => x.rep)
+      .filter(c => c.g && c.g < g && c.t === "핵심전공" && (c.od === deptName(S.dept) || c.od === "IT융합대학 공통"))
+      .forEach(c => { if (!names.has(c.nk)){ names.add(c.nk); S.taken.push(c.c); } });
     save(); refreshCourses(); return;
   }
   if (t.id === "clearTake"){ S.taken = []; save(); refreshCourses(); return; }
@@ -821,11 +909,10 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.dataset.take){
-    const c = t.dataset.take;
-    S.taken = t.checked ? [...new Set([...S.taken, c])] : S.taken.filter(x => x !== c);
+    const c = t.dataset.take, codes = (t.dataset.codes || c).split(",");
+    S.taken = t.checked ? [...new Set([...S.taken, c])] : S.taken.filter(x => !codes.includes(x));
     save(); refreshCourses(); return;
   }
-  if (t.id === "showAll"){ showAll = t.checked; document.getElementById("clist").innerHTML = courseRows(); return; }
   if (t.id === "adm"){ S.adm = t.value ? +t.value : null; autoGrade(); save(); render(); return; }
   if (t.id === "gr"){ S.grade = +t.value; save(); render(); return; }
   if (t.id === "sm"){ S.sem = +t.value; save(); render(); return; }

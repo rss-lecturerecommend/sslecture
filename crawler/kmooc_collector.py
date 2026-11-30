@@ -13,12 +13,13 @@ K-MOOC 강좌 수집 (공공데이터포털 '국가평생교육진흥원_K-MOOC_
 실행 (crawler 폴더에서)
   python kmooc_collector.py probe     # 응답 구조 확인 → out/kmooc_probe.json
   python kmooc_collector.py collect   # 전체 강좌 수집 → out/kmooc_*.csv, ../docs/data/kmooc_courses.csv
+  python kmooc_collector.py rebuild   # 이미 받은 데이터로 IT 필터·역량 태그만 다시 만들기 (API 호출 없음)
 
 결과
   out/kmooc_raw.csv         API가 준 모든 항목(원본 그대로)
   out/kmooc_courses.csv     필요한 항목만 정리한 전체 강좌
   out/kmooc_it_courses.csv  IT·공학 관련 강좌만
-  ../docs/data/kmooc_courses.csv  웹 사이트용 (IT 관련 강좌 + 예시 역량 태그)
+  (사이트용 파일은 kmooc_filter.py가 만듦)
 """
 import html
 import json
@@ -56,22 +57,27 @@ FIELDS = {
     "enroll_start": ["enrollment_start"], "enroll_end": ["enrollment_end"],
     "rating": ["rating"],
 }
-IT_CATEGORIES = ["공학", "컴퓨터", "정보", "통신", "전기", "전자"]
-IT_KEYWORDS = ["인공지능", "AI", "머신러닝", "딥러닝", "데이터", "프로그래밍", "파이썬", "코딩", "소프트웨어",
-               "알고리즘", "네트워크", "보안", "해킹", "클라우드", "IoT", "사물인터넷", "블록체인", "메타버스",
-               "UX", "UI", "디자인씽킹", "서비스디자인", "웹", "앱", "컴퓨터", "빅데이터", "로봇", "디지털"]
+# IT 판정: 중분류가 컴퓨터·통신·전기·전자 계열이거나, '강좌명'에 IT 키워드가 있을 때만
+IT_CATEGORIES = ["컴퓨터", "통신", "전기", "전자", "정보"]
+IT_TITLE_WORDS = ["인공지능", "머신러닝", "딥러닝", "기계학습", "빅데이터", "데이터 분석", "데이터분석", "데이터 과학",
+                  "데이터사이언스", "프로그래밍", "파이썬", "코딩", "소프트웨어", "알고리즘", "자료구조", "네트워크",
+                  "정보보안", "사이버 보안", "사이버보안", "해킹", "클라우드", "사물인터넷", "블록체인", "메타버스",
+                  "서비스디자인", "서비스 디자인", "디자인씽킹", "디자인 씽킹", "웹 개발", "앱 개발", "컴퓨터", "로봇",
+                  "챗GPT", "생성형", "데이터베이스", "자연어", "컴퓨터비전", "임베디드"]
+IT_TITLE_REGEX = r"\b(AI|IoT|UX|UI|Python|Java|SQL|ChatGPT|GPT|Data Science|Machine Learning|Deep Learning)\b"
 
 # 예시 NCS 역량 태그 (사이트의 example_ncs_competency.csv와 같은 ID)
-COMP_KEYWORDS = {
-    "K01": ["프로그래밍", "파이썬", "코딩", "자바", "C언어", "C++"], "K02": ["자료구조", "알고리즘"],
-    "K03": ["데이터베이스", "SQL"], "K04": ["인공지능", "AI", "머신러닝", "딥러닝", "기계학습"],
-    "K05": ["빅데이터", "데이터 분석", "데이터분석", "통계", "데이터 과학"], "K06": ["비전", "영상", "이미지"],
-    "K07": ["자연어", "언어모델", "챗GPT", "ChatGPT"], "K08": ["클라우드", "서버", "운영체제"],
-    "K09": ["네트워크", "통신"], "K10": ["보안", "해킹", "암호"], "K11": ["포렌식", "침해", "사이버 범죄"],
-    "K12": ["개인정보", "정보보호", "관리체계"], "K13": ["IoT", "사물인터넷", "임베디드", "아두이노", "로봇", "드론"],
-    "K14": ["UX", "사용자 경험", "사용성"], "K15": ["기획", "창업", "스타트업", "비즈니스", "마케팅"],
-    "K16": ["디자인", "UI", "메타버스", "콘텐츠"], "K17": ["웹", "앱", "모바일", "프론트엔드"],
-    "K18": ["소프트웨어 공학", "소프트웨어공학", "설계", "테스트"],
+COMP_KEYWORDS = {   # 한글은 포함 여부, 대문자 영어 약어는 단어 단위로 검사
+    "K01": ["프로그래밍", "파이썬", "코딩", "자바", "C언어", "Python", "Java"], "K02": ["자료구조", "알고리즘"],
+    "K03": ["데이터베이스", "SQL"], "K04": ["인공지능", "머신러닝", "딥러닝", "기계학습", "AI"],
+    "K05": ["빅데이터", "데이터 분석", "데이터분석", "데이터 과학", "데이터사이언스", "통계 분석"],
+    "K06": ["컴퓨터비전", "컴퓨터 비전", "영상처리", "영상 처리", "이미지 처리"],
+    "K07": ["자연어", "언어모델", "챗GPT", "ChatGPT", "생성형"], "K08": ["클라우드", "운영체제"],
+    "K09": ["네트워크", "통신망", "5G"], "K10": ["보안", "해킹", "암호"],
+    "K11": ["포렌식", "침해사고", "사이버 범죄"], "K12": ["개인정보", "정보보호"],
+    "K13": ["사물인터넷", "임베디드", "아두이노", "IoT", "로봇", "드론"], "K14": ["사용자 경험", "사용성", "UX"],
+    "K15": ["창업", "스타트업", "서비스 기획", "비즈니스 모델"], "K16": ["UI", "인터랙션", "메타버스", "서비스디자인", "디자인씽킹"],
+    "K17": ["웹 개발", "앱 개발", "프론트엔드", "웹 프로그래밍", "모바일 앱"], "K18": ["소프트웨어 공학", "소프트웨어공학", "소프트웨어 설계"],
 }
 
 
@@ -169,9 +175,24 @@ def probe():
             print(f"\n[상세 API] 호출 실패: {e}\n  상세 API의 요청주소를 확인해 DETAIL_URL을 고쳐 주세요.")
 
 
-def tags(text: str) -> str:
-    t = text.lower()
-    return "|".join([k for k, ws in COMP_KEYWORDS.items() if any(w.lower() in t for w in ws)][:4])
+def has_word(text: str, w: str) -> bool:
+    if re.fullmatch(r"[A-Za-z0-9+ ]+", w):          # 영어는 단어 단위(대소문자 구분: AI ≠ main)
+        return re.search(rf"(?<![A-Za-z]){re.escape(w)}(?![A-Za-z])", text) is not None
+    return w in text
+
+
+def tags(title: str, summary: str) -> str:
+    """강좌명에서 먼저 찾고, 없으면 소개글 앞부분(300자)에서 찾음. 최대 3개"""
+    for text in (title, summary[:300]):
+        found = [k for k, ws in COMP_KEYWORDS.items() if any(has_word(text, w) for w in ws)]
+        if found:
+            return "|".join(found[:3])
+    return ""
+
+
+def is_it(title: str, cat2: str) -> bool:
+    return any(w in cat2 for w in IT_CATEGORIES) or any(w in title for w in IT_TITLE_WORDS) \
+        or re.search(IT_TITLE_REGEX, title) is not None
 
 
 def collect():
@@ -208,35 +229,37 @@ def collect():
 
     raw = pd.json_normalize(rows)
     raw.to_csv(OUT / "kmooc_raw.csv", index=False, encoding="utf-8-sig")
+    build_outputs(rows)
+
+
+def rebuild():
+    """API를 다시 부르지 않고 out/kmooc_raw.csv로 필터·태그만 다시 만듦"""
+    p = OUT / "kmooc_raw.csv"
+    if not p.exists():
+        sys.exit("out/kmooc_raw.csv가 없습니다. 먼저 collect를 실행하세요.")
+    raw = pd.read_csv(p, dtype=str, keep_default_na=False)
+    build_outputs(raw.to_dict("records"))
+
+
+def build_outputs(rows):
     clean = pd.DataFrame([{f: pick(r, names) for f, names in FIELDS.items()} for r in rows])
-    # 소개글의 HTML 태그·특수문자 정리
     clean["summary"] = clean["summary"].map(
         lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip() if isinstance(s, str) else s)
     clean = clean.drop_duplicates("course_id") if clean["course_id"].notna().any() else clean.drop_duplicates()
     clean.to_csv(OUT / "kmooc_courses.csv", index=False, encoding="utf-8-sig")
 
-    text = (clean["title"].fillna("") + " " + clean["summary"].fillna("")).astype(str)
-    cat = (clean["category1"].fillna("") + " " + clean["category2"].fillna("")).astype(str)
-    is_it = cat.apply(lambda c: any(w in c for w in IT_CATEGORIES)) | \
-            text.apply(lambda t: any(w.lower() in t.lower() for w in IT_KEYWORDS))
-    it = clean[is_it].copy()
-    it["competency_ids"] = (it["title"].fillna("") + " " + it["summary"].fillna("")).map(tags)
+    title = clean["title"].fillna("").astype(str)
+    summary = clean["summary"].fillna("").astype(str)
+    cat2 = clean["category2"].fillna("").astype(str)
+    it_mask = [is_it(t, c) for t, c in zip(title, cat2)]
+    it = clean[it_mask].copy()
+    it["competency_ids"] = [tags(t, s) for t, s in zip(it["title"].fillna(""), it["summary"].fillna(""))]
     it.to_csv(OUT / "kmooc_it_courses.csv", index=False, encoding="utf-8-sig")
 
-    web = pd.DataFrame({
-        "course_id": it["course_id"], "title": it["title"], "org": it["org"],
-        "weeks": pd.to_numeric(it["weeks"], errors="coerce").astype("Int64"),
-        "level": "", "competency_ids": it["competency_ids"], "url": it["url"],
-        "start": it["start"], "end": it["end"], "enroll_start": it["enroll_start"], "enroll_end": it["enroll_end"],
-    })
-    web = web[web["competency_ids"] != ""]
-    if WEB_DATA.exists():
-        web.to_csv(WEB_DATA / "kmooc_courses.csv", index=False, encoding="utf-8-sig")
-    print(f"전체 {len(clean)}개 / IT 관련 {len(it)}개 / 역량 태그가 붙은 강좌 {len(web)}개")
-    print(f"→ {OUT}/kmooc_raw.csv, kmooc_courses.csv, kmooc_it_courses.csv"
-          + (f", {WEB_DATA / 'kmooc_courses.csv'}" if WEB_DATA.exists() else ""))
-
+    print(f"전체 {len(clean)}개 / IT 관련 {len(it)}개")
+    print(f"→ {OUT}/kmooc_raw.csv, kmooc_courses.csv, kmooc_it_courses.csv")
+    print("다음 단계: python kmooc_filter.py  (학과 관련 강좌만 골라 사이트용 파일 생성)")
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "probe"
-    {"probe": probe, "collect": collect}.get(cmd, probe)()
+    {"probe": probe, "collect": collect, "rebuild": rebuild}.get(cmd, probe)()

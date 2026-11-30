@@ -47,6 +47,7 @@ df = pd.read_parquet("data/korean_it_recruit_dedup.parquet")
 |---|---|
 | dept | 학과 (학과가 둘인 직무는 학과별로 행을 나눔) |
 | job_id, job_name | 직무 코드(J001~J066)와 이름 |
+| comp_rank | 그 직무 안에서 표준역량의 순위 (공고에서 많이 요구될수록 1에 가까움). 자기평가 질문 역량을 고를 때 사용 |
 | comp_code, comp_category, comp_name | 표준역량 코드(A01, D01 …), 대분류, 이름 |
 | skill_id, skill_name | 스킬 코드(S001~)와 이름. 비어 있으면 근거 있는 스킬이 없는 역량 |
 

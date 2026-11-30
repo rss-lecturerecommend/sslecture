@@ -5,6 +5,7 @@
   course_features.csv   build_clean_db.py 결과(학과 교육과정·트랙·로드맵 정보)
   offerings.csv         import_timetable.py 결과(분반·교수·시간)
   syllabus_courses.csv  수업계획서 추출 결과(있으면 개요·주차 내용 등을 과목별로 붙임)
+  exclude_courses.csv   사이트에서 뺄 과목 목록(학수번호). 다시 넣으려면 그 행을 지우고 재실행
 출력
   ../docs/data/courses.csv   과목 1개 = 1행. 개설 기록은 offerings 열(JSON)에 학기·분반별로 들어감
 
@@ -135,6 +136,12 @@ def main():
             allc.at[i, "status"] = "운영" if any(o["t"].startswith(latest) for o in terms) else r["status"]
 
     allc = add_syllabus(allc, DATA / "syllabus_courses.csv")
+    # 팀에서 빼기로 한 과목 (data/exclude_courses.csv의 학수번호)
+    if (DATA / "exclude_courses.csv").exists():
+        ex = set(pd.read_csv(DATA / "exclude_courses.csv", dtype=str)["course_code"])
+        before = len(allc)
+        allc = allc[~allc["course_code"].isin(ex)]
+        print(f"  제외 목록: {before - len(allc)}과목 제외 (data/exclude_courses.csv)")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     allc.to_csv(OUT, index=False, encoding="utf-8-sig")
     print(f"→ {OUT}: {len(allc)}과목 (학과 {sum(allc.scope == '학과')}, 교양 {sum(allc.scope == '교양')}, "

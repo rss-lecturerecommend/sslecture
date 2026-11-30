@@ -159,7 +159,7 @@ select:focus,.input:focus{border-color:var(--violet);outline:none}
 /* ---------- timetable ---------- */
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tt-wrap{overflow-x:auto}
-.tt{display:grid;grid-template-columns:56px repeat(5,minmax(110px,1fr));min-width:640px;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;position:relative}
+.tt{display:grid;min-width:640px;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;position:relative}
 .tt-h{background:var(--surface-2);text-align:center;font-weight:700;font-size:13px;height:41px;line-height:40px;border-bottom:1px solid var(--line)}
 .tt-time{font-size:11.5px;color:var(--muted);text-align:right;padding:4px 8px 0 0;border-top:1px solid var(--line)}
 .tt-cell{border-top:1px solid var(--line);border-left:1px solid var(--line)}
@@ -255,7 +255,7 @@ const FILES = {
   jobComp: "example_job_competency.csv",
 };
 const TARGET_DEPTS = ["D01", "D02", "D03", "D04"];
-let D, COURSE;
+let D, COURSE, OFFER = {};
 
 /* 따옴표·쉼표·줄바꿈이 들어간 칸도 읽는 CSV 파서 */
 function parseCSV(text){
@@ -277,16 +277,21 @@ function parseCSV(text){
   const head = rows.shift() || [];
   return rows.filter(r => r.some(v => v !== "")).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
 }
-async function loadCSV(name){
+async function loadCSV(name, optional = false){
   const res = await fetch(DATA_DIR + name);
-  if (!res.ok) throw new Error(`${DATA_DIR}${name} 파일을 찾지 못했어요 (${res.status})`);
+  if (!res.ok){
+    if (optional) return [];
+    throw new Error(`${DATA_DIR}${name} 파일을 찾지 못했어요 (${res.status})`);
+  }
   return parseCSV(await res.text());
 }
+const OPTIONAL_FILES = {offerings: "offerings.csv"};   // 수강편람 시간표: 없으면 시간을 비워 둠
 const num = v => v === "" || v == null ? null : Math.round(+v);
 
 async function loadData(){
   const raw = {};
   await Promise.all(Object.entries(FILES).map(async ([k, f]) => { raw[k] = await loadCSV(f); }));
+  await Promise.all(Object.entries(OPTIONAL_FILES).map(async ([k, f]) => { raw[k] = await loadCSV(f, true); }));
   const depts = Object.fromEntries(raw.depts.filter(d => TARGET_DEPTS.includes(d.dept_id)).map(d => [d.dept_id, d.dept_name]));
   const tagOf = {};
   raw.courseComp.forEach(r => (tagOf[r.course_code] ||= []).push(r.competency_id));
@@ -298,6 +303,8 @@ async function loadData(){
       t: r.completion_type || null, op: r.status === "운영" ? 1 : 0, ty: r.course_type, od: r.dept,
       tr: Object.keys(r).filter(k => k.startsWith("track_") && r[k] === "1").map(k => k.slice(6)),
       k: tagOf[r.course_code] || [], d: r.description || "",
+      nk: r.course_name.replace(/\s/g, "").toLowerCase(),                       // 같은 이름 판별용
+      eq: (r.equivalent_codes || "").split("|").map(s => s.trim()).filter(Boolean), // 동일과목(번호만 다른 과목)
       y: r.offered_years ? r.offered_years.split("|").map(x => +x.trim()) : [],
     };
   }).filter(c => c.dp.length);
@@ -321,6 +328,16 @@ async function loadData(){
       k: (r.competency_ids || "").split("|").filter(Boolean)})).filter(m => m.k.length),
   };
   COURSE = Object.fromEntries(D.courses.map(c => [c.c, c]));
+  OFFER = {};
+  const toMin = t => { const [h, m] = (t || "").split(":").map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+  raw.offerings.forEach(r => {
+    const term = `${r.year}-${r.semester}`;
+    const secs = ((OFFER[term] ||= {})[r.course_code] ||= []);
+    let s = secs.find(x => x.sec === r.section);
+    if (!s) secs.push(s = {sec: r.section || "", prof: r.professor || "", text: r.time_text || "", slots: []});
+    const st = toMin(r.start), en = toMin(r.end);
+    if (r.day && st != null && en != null) s.slots.push({d: r.day, st, en, room: r.room || ""});
+  });
 }
 const TOTAL_GRAD = 130, TARGET_CREDIT = 15, MAX_CREDIT = 18, ALPHA = 0.8, BETA = 0.2;
 
@@ -387,9 +404,14 @@ function semesterMatch(c, sem){ return c.s === `${sem}학기` || c.s === "매학
 function buildPlan(){
   const j = jobOf(); if (!j) return [];
   const level = {...S.self};
-  const used = new Set(S.taken), usedKm = new Set();
+  const used = new Set(), usedNames = new Set(), usedKm = new Set();
+  /* 이미 들었거나 추천한 과목과 이름이 같거나 동일과목으로 묶인 과목은 다시 추천하지 않음 */
+  const take = c => { used.add(c.c); usedNames.add(c.nk); c.eq.forEach(e => used.add(e)); };
+  const blocked = c => used.has(c.c) || usedNames.has(c.nk) || c.eq.some(e => used.has(e));
+  S.taken.forEach(code => { const c = COURSE[code]; if (c) take(c); else used.add(code); });
   return semesters().map(sm => {
     const before = {...level};
+    const offered = OFFER[`${sm.year}-${sm.sem}`];   // 이 학기 수강편람이 있으면 실제 개설 과목만
     const g = Object.fromEntries(j.k.map(k => [k, Math.max((5 - level[k]) / 4, 0.05)]));
     const sumG = Object.values(g).reduce((a, b) => a + b, 0);
     const R = tags => j.k.reduce((a, k) => a + (tags.includes(k) ? g[k] : 0), 0) / sumG;
@@ -397,15 +419,16 @@ function buildPlan(){
     const own = c => c.od === deptName(S.dept) || c.od === "IT융합대학 공통" ? 1 : 0.8;
     const F = c => (c.g == null ? 0.5 : c.g === sm.grade ? 1 : c.g < sm.grade ? 0.75 : 0.3) * own(c);
     const cand = deptCourses()
-      .filter(c => c.op && c.s && !used.has(c.c) && semesterMatch(c, sm.sem) && (c.g == null || c.g <= sm.grade + 1))
+      .filter(c => c.op && c.s && !blocked(c) && (c.g == null || c.g <= sm.grade + 1)
+        && (offered ? c.c in offered : semesterMatch(c, sm.sem)))
       .map(c => { const r = R(c.k), f = F(c); return {c, r, f, s: ALPHA * r + BETA * f}; })
       .filter(x => x.r >= 0.08)
       .sort((a, b) => b.s - a.s);
     const picks = []; let cr = 0;
-    for (const x of cand){
+    for (const x of cand){                       // 점수순이라 같은 이름이면 우리 학과 과목(적합도↑)이 먼저 뽑힘
       if (cr >= TARGET_CREDIT) break;
-      if (cr + (x.c.cr || 3) > MAX_CREDIT) continue;
-      picks.push(x); cr += x.c.cr || 3; used.add(x.c.c);
+      if (blocked(x.c) || cr + (x.c.cr || 3) > MAX_CREDIT) continue;
+      picks.push(x); cr += x.c.cr || 3; take(x.c);
     }
     const km = D.kmooc.filter(m => !usedKm.has(m.c))
       .map(m => ({m, r: R(m.k), f: m.lv === "입문" ? 1 : m.lv === "중급" ? 0.8 : m.lv === "심화" ? 0.6 : 0.8}))
@@ -418,23 +441,20 @@ function buildPlan(){
   });
 }
 
-/* ---------- 예시 시간표 배치 (개설강좌 데이터 연동 전) ---------- */
-const DAYS = ["월","화","수","목","금"];
-function hash(s){ let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
-function layout(picks){
-  const starts = [9, 10.5, 13, 14.5, 16];
-  const opts = [];
-  [[0,2],[1,3]].forEach(pair => starts.forEach(st => opts.push(pair.map(d => ({d, st, len:1.5})))));
-  [4].forEach(d => [9, 13].forEach(st => opts.push([{d, st, len:3}])));
-  const busy = [];
-  const clash = sl => sl.some(a => busy.some(b => a.d === b.d && a.st < b.st + b.len && b.st < a.st + a.len));
+/* ---------- 시간표 배치: 수강편람(offerings.csv)에 있는 실제 시간만 사용 ---------- */
+const DAYS = ["월","화","수","목","금","토"];
+function layout(picks, sm){
+  const term = `${sm.year}-${sm.sem}`, busy = [];
+  const clash = sl => sl.some(a => busy.some(b => a.d === b.d && a.st < b.en && b.st < a.en));
   return picks.map(x => {
-    const h = hash(x.c.c);
-    for (let i = 0; i < opts.length; i++){
-      const sl = opts[(h + i) % opts.length];
-      if (!clash(sl)){ busy.push(...sl); return {x, slots: sl}; }
-    }
-    return {x, slots: []};
+    const secs = OFFER[term]?.[x.c.c];
+    if (!secs) return {x, slots: [], why: "수강편람에 시간 정보 없음"};
+    const timed = secs.filter(s => s.slots.length);
+    if (!timed.length) return {x, slots: [], why: secs[0].text ? `시간 미정 (${secs[0].text})` : "시간 미정", sec: secs[0]};
+    const ok = timed.find(s => !clash(s.slots));        // 분반이 여러 개면 다른 과목과 겹치지 않는 분반
+    if (!ok) return {x, slots: [], why: `모든 분반(${timed.length}개)이 다른 과목과 시간이 겹침`};
+    busy.push(...ok.slots);
+    return {x, slots: ok.slots, sec: ok, alt: timed.length - 1};
   });
 }
 
@@ -505,6 +525,7 @@ function renderPanel(plan){
         <li>교내 강좌<span>학과 교육과정 ${D.courses.length}개</span></li>
         <li>외부 강좌<span>K-MOOC ${D.kmooc.length}개</span></li>
         <li>역량 태그<span>NCS 예시 ${Object.keys(D.comps).length}개</span></li>
+        <li>강의 시간<span>${Object.keys(OFFER).length ? Object.keys(OFFER).sort().map(t => t.replace("-", "년 ") + "학기").join(", ") : "수강편람 없음"}</span></li>
       </ul>
     </section>`;
 }
@@ -700,24 +721,32 @@ function pageSem(plan, i){
 
 /* ----- 6. 시간표 ----- */
 const HUES = ["#6C47FF","#0E9384","#D9480F","#2F6FEB","#B4237A","#5F7A00"];
+const fmt = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 function timetableHtml(sm){
   const on = sm.picks.filter(x => !S.excluded.includes(x.c.c));
-  const placed = layout(on);
-  const H0 = 9, H1 = 18, ROW = 54; // 1시간 = 54px
+  const placed = layout(on, sm);
+  const all = placed.flatMap(p => p.slots);
+  const days = all.some(s => s.d === "토") ? DAYS : DAYS.slice(0, 5);
+  const H0 = Math.min(9, ...all.map(s => Math.floor(s.st / 60)));
+  const H1 = Math.max(18, ...all.map(s => Math.ceil(s.en / 60)));
+  const ROW = 54, n = days.length;
   const hours = []; for (let h = H0; h < H1; h++) hours.push(h);
-  let grid = `<div class="tt-h"></div>` + DAYS.map(d => `<div class="tt-h">${d}</div>`).join("");
-  hours.forEach(h => { grid += `<div class="tt-time" style="height:${ROW}px">${h}:00</div>` + DAYS.map(() => `<div class="tt-cell"></div>`).join(""); });
+  let grid = `<div class="tt-h"></div>` + days.map(d => `<div class="tt-h">${d}</div>`).join("");
+  hours.forEach(h => { grid += `<div class="tt-time" style="height:${ROW}px">${h}:00</div>` + days.map(() => `<div class="tt-cell"></div>`).join(""); });
   const blocks = placed.flatMap((p, i) => p.slots.map(sl => {
-    const col = HUES[i % HUES.length];
-    const top = 41 + (sl.st - H0) * ROW, h = sl.len * ROW - 4;
-    return `<div class="tt-block" style="top:${top}px;height:${h}px;left:calc(56px + (100% - 56px) / 5 * ${sl.d} + 3px);width:calc((100% - 56px) / 5 - 6px);background:color-mix(in srgb, ${col} 16%, var(--surface));border-left:4px solid ${col}">
-      <b>${esc(p.x.c.n)}</b>${fmt(sl.st)}~${fmt(sl.st + sl.len)}</div>`;
+    const col = HUES[i % HUES.length], di = days.indexOf(sl.d);
+    const top = 41 + (sl.st - H0 * 60) / 60 * ROW, h = (sl.en - sl.st) / 60 * ROW - 4;
+    return `<div class="tt-block" style="top:${top}px;height:${h}px;left:calc(56px + (100% - 56px) / ${n} * ${di} + 3px);width:calc((100% - 56px) / ${n} - 6px);background:color-mix(in srgb, ${col} 16%, var(--surface));border-left:4px solid ${col}"
+      title="${esc(p.x.c.n)} ${esc(p.sec?.sec || "")}분반 ${esc(p.sec?.prof || "")}">
+      <b>${esc(p.x.c.n)}</b>${fmt(sl.st)}~${fmt(sl.en)}${sl.room ? `<br>${esc(sl.room)}` : ""}${p.sec?.sec ? `<br>${esc(p.sec.sec)}분반 ${esc(p.sec.prof)}` : ""}</div>`;
   })).join("");
-  return `<div class="tt-wrap"><div class="tt">${grid}${blocks}</div></div>
+  const none = placed.filter(p => !p.slots.length);
+  return `<div class="tt-wrap"><div class="tt" style="grid-template-columns:56px repeat(${n},minmax(100px,1fr))">${grid}${blocks}</div></div>
+    ${none.length ? `<div style="margin-top:14px"><b style="font-size:14px">시간이 비어 있는 과목</b>
+      <ul class="small-list" style="margin-top:8px">${none.map(p => `<li>${esc(p.x.c.n)}<span>${esc(p.why)}</span></li>`).join("")}</ul></div>` : ""}
     ${sm.km.length ? `<div style="margin-top:14px"><b style="font-size:14px">온라인(K-MOOC, 시간 자유)</b>
       <div style="margin-top:6px">${sm.km.map(x => `<span class="tag teal">${esc(x.m.n)}</span>`).join("")}</div></div>` : ""}`;
 }
-function fmt(h){ const m = Math.round((h % 1) * 60); return `${Math.floor(h)}:${String(m).padStart(2, "0")}`; }
 function pageTT(plan){
   const i = Math.min(S.ttSem, plan.length - 1), sm = plan[i];
   const on = sm.picks.filter(x => !S.excluded.includes(x.c.c));
@@ -729,7 +758,9 @@ function pageTT(plan){
   </section>
   <section class="card no-print">
     <div class="section-h"><h2>${sm.year}년 ${sm.sem}학기</h2><span class="hint">${on.length}과목, ${on.reduce((a, x) => a + (x.c.cr || 0), 0)}학점</span></div>
-    <p class="notice">요일과 시간은 예시예요. 개설강좌(수강편람) 데이터를 넣으면 실제 시간으로 바뀌어요.</p>
+    ${OFFER[`${sm.year}-${sm.sem}`]
+      ? `<p class="formula">${sm.year}년 ${sm.sem}학기 수강편람 기준 시간이에요. 분반이 여러 개면 다른 과목과 겹치지 않는 분반을 골랐어요.</p>`
+      : `<p class="notice">${sm.year}년 ${sm.sem}학기 수강편람이 아직 없어 시간을 비워 두었어요. 수강편람이 나오면 실제 시간으로 채워져요.</p>`}
     <div style="margin-top:16px">${timetableHtml(sm)}</div>
   </section>
   <div class="print-only">

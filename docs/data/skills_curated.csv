@@ -1,0 +1,195 @@
+﻿skill_id,skill_name,skill_type,merged_ids,merged_names,n_jobs
+S143,Python,프로그래밍 언어,,,76
+S088,Java,프로그래밍 언어,,,42
+S026,C++,프로그래밍 언어,S027,C/C++,43
+S024,C,프로그래밍 언어,,,24
+S089,JavaScript,프로그래밍 언어,S423,JavaScript(ES6+),32
+S187,TypeScript,프로그래밍 언어,,,16
+S025,C#,프로그래밍 언어,,,11
+S094,Kotlin,프로그래밍 언어,,,7
+S179,Swift,프로그래밍 언어,,,2
+S068,Go,프로그래밍 언어,S395,Golang,3
+S146,R,프로그래밍 언어,,,4
+S157,Rust,프로그래밍 언어,,,9
+S177,SQL,프로그래밍 언어,,,28
+S166,Shell,프로그래밍 언어,S020,Bash,6
+S139,PowerShell,프로그래밍 언어,,,2
+S074,HTML,웹·앱 프레임워크,,,15
+S042,CSS,웹·앱 프레임워크,S549,SCSS,22
+S149,React,웹·앱 프레임워크,S526,React.js,22
+S199,Vue.js,웹·앱 프레임워크,S621,Vue,14
+S123,Next.js,웹·앱 프레임워크,,,10
+S092,jQuery,웹·앱 프레임워크,,,6
+S588,Tailwind CSS,웹·앱 프레임워크,,,2
+S150,React Native,웹·앱 프레임워크,,,3
+S061,Flutter,웹·앱 프레임워크,,,4
+S009,Android,웹·앱 프레임워크,,,10
+S077,iOS,웹·앱 프레임워크,,,5
+S126,Node.js,웹·앱 프레임워크,,,10
+S122,NestJS,웹·앱 프레임워크,,,4
+S175,Spring,웹·앱 프레임워크,S569,Spring Framework,25
+S176,Spring Boot,웹·앱 프레임워크,,,8
+S058,FastAPI,웹·앱 프레임워크,,,15
+S049,Django,웹·앱 프레임워크,,,3
+S376,Flask,웹·앱 프레임워크,,,2
+S001,.NET,웹·앱 프레임워크,S270|S291,.NET Framework|ASP.NET,6
+S206,WPF,웹·앱 프레임워크,,,4
+S108,MFC,웹·앱 프레임워크,,,3
+S513,Qt,웹·앱 프레임워크,,,1
+S153,REST API,웹·앱 프레임워크,S534|S010|S287,RESTful API|API|API 설계,39
+S060,Firebase,웹·앱 프레임워크,,,3
+S404,GraphQL,웹·앱 프레임워크,,,3
+S204,WebSocket,웹·앱 프레임워크,,,4
+S144,PyTorch,AI·데이터 라이브러리,,,19
+S182,TensorFlow,AI·데이터 라이브러리,S435,Keras,14
+S163,Scikit-Learn,AI·데이터 라이브러리,,,5
+S498,Pandas,AI·데이터 라이브러리,S477,NumPy,4
+S130,OpenCV,AI·데이터 라이브러리,,,8
+S414,Hugging Face,AI·데이터 라이브러리,,,5
+S097,LangChain,AI·데이터 라이브러리,,,7
+S098,LangGraph,AI·데이터 라이브러리,,,5
+S444,LlamaIndex,AI·데이터 라이브러리,,,3
+S618,vLLM,AI·데이터 라이브러리,,,3
+S183,TensorRT,AI·데이터 라이브러리,,,6
+S486,ONNX,AI·데이터 라이브러리,S487,ONNX Runtime,6
+S043,CUDA,AI·데이터 라이브러리,,,6
+S634,YOLO,AI·데이터 라이브러리,,,3
+S111,MLflow,AI·데이터 라이브러리,,,5
+S437,Kubeflow,AI·데이터 라이브러리,,,2
+S598,Triton,AI·데이터 라이브러리,S599,Triton Inference Server,5
+S494,OpenVINO,AI·데이터 라이브러리,,,3
+S007,Airflow,데이터 엔지니어링·분석 도구,S283,Apache Airflow,9
+S173,Spark,데이터 엔지니어링·분석 도구,S285,Apache Spark,7
+S093,Kafka,데이터 엔지니어링·분석 도구,,,10
+S343,dbt,데이터 엔지니어링·분석 도구,,,2
+S053,Elasticsearch,데이터 엔지니어링·분석 도구,,,6
+S021,BigQuery,데이터 엔지니어링·분석 도구,S396,Google BigQuery,5
+S558,Snowflake,데이터 엔지니어링·분석 도구,,,4
+S180,Tableau,데이터 엔지니어링·분석 도구,,,7
+S503,Power BI,데이터 엔지니어링·분석 도구,,,5
+S450,Looker Studio,데이터 엔지니어링·분석 도구,S449,Looker,4
+S582,Superset,데이터 엔지니어링·분석 도구,,,2
+S057,Excel,데이터 엔지니어링·분석 도구,,,18
+S120,MySQL,데이터베이스,,,19
+S137,PostgreSQL,데이터베이스,,,19
+S132,Oracle,데이터베이스,,,9
+S104,MariaDB,데이터베이스,,,7
+S117,MSSQL,데이터베이스,S116,MS-SQL,6
+S113,MongoDB,데이터베이스,,,9
+S152,Redis,데이터베이스,,,19
+S356,DynamoDB,데이터베이스,,,2
+S016,AWS,클라우드·인프라,S359|S358|S543|S521|S298|S357|S323|S325,EKS|ECS|S3|RDS|AWS RDS|EC2|CloudFormation|CloudWatch,76
+S017,Azure,클라우드·인프라,,,35
+S064,GCP,클라우드·인프라,S397|S398,Google Cloud|Google Cloud Platform,33
+S121,NCP,클라우드·인프라,,,3
+S051,Docker,클라우드·인프라,,,51
+S095,Kubernetes,클라우드·인프라,S730|S434,쿠버네티스|K8S,38
+S184,Terraform,클라우드·인프라,,,12
+S281,Ansible,클라우드·인프라,,,4
+S425,Jenkins,클라우드·인프라,,,6
+S389,GitHub Actions,클라우드·인프라,,,6
+S013,ArgoCD,클라우드·인프라,,,2
+S066,Git,클라우드·인프라,S067|S391,GitHub|GitLab,58
+S100,Linux,클라우드·인프라,S443|S314,Linux/Unix|CentOS,59
+S205,Windows,클라우드·인프라,S710,윈도우,19
+S630,Windows Server,클라우드·인프라,S711,윈도우 서버,3
+S607,Unix,클라우드·인프라,,,5
+S197,VMware,클라우드·인프라,,,5
+S124,Nginx,클라우드·인프라,,,2
+S142,Prometheus,클라우드·인프라,,,9
+S072,Grafana,클라우드·인프라,,,11
+S338,Datadog,클라우드·인프라,,,6
+S361,ELK,클라우드·인프라,S362,ELK Stack,5
+S566,Splunk,클라우드·인프라,,,3
+S167,SIEM,보안 솔루션·표준,,,7
+S079,IPS,보안 솔루션·표준,S419,IDS/IPS,12
+S201,WAF,보안 솔루션·표준,S709,웹방화벽,10
+S052,EDR,보안 솔루션·표준,,,7
+S223,방화벽,보안 솔루션·표준,S374,Firewall,13
+S198,VPN,보안 솔루션·표준,S575,SSL VPN,8
+S050,DLP,보안 솔루션·표준,,,3
+S464,NAC,보안 솔루션·표준,,,2
+S065,Ghidra,보안 솔루션·표준,,,4
+S133,OWASP Top 10,보안 솔루션·표준,,,6
+S084,ISO27001,보안 솔루션·표준,,,14
+S083,ISMS-P,보안 솔루션·표준,S082,ISMS,22
+S085,ISO27701,보안 솔루션·표준,,,3
+S499,PCI-DSS,보안 솔루션·표준,,,2
+S473,NIST CSF,보안 솔루션·표준,,,2
+S181,TCP/IP,네트워크·임베디드·로봇,S590|S189,TCP|UDP,19
+S351,DNS,네트워크·임베디드·로봇,,,4
+S413,HTTP,네트워크·임베디드·로봇,,,2
+S036,Cisco,네트워크·임베디드·로봇,,,2
+S156,RTOS,네트워크·임베디드·로봇,S380,FreeRTOS,8
+S054,Embedded Linux,네트워크·임베디드·로봇,S714,임베디드 리눅스,8
+S101,Linux Kernel,네트워크·임베디드·로봇,,,3
+S105,MCU,네트워크·임베디드·로봇,,,5
+S577,STM32,네트워크·임베디드·로봇,,,2
+S015,ARM,네트워크·임베디드·로봇,,,3
+S188,UART,네트워크·임베디드·로봇,,,6
+S174,SPI,네트워크·임베디드·로봇,,,4
+S075,I2C,네트워크·임베디드·로봇,,,4
+S028,CAN,네트워크·임베디드·로봇,,,4
+S114,MQTT,네트워크·임베디드·로봇,,,4
+S304,BLE,네트워크·임베디드·로봇,,,3
+S461,Modbus,네트워크·임베디드·로봇,,,2
+S366,EtherCAT,네트워크·임베디드·로봇,,,3
+S502,PLC,네트워크·임베디드·로봇,,,5
+S378,FPGA,네트워크·임베디드·로봇,,,2
+S633,Yocto,네트워크·임베디드·로봇,,,3
+S023,BSP,네트워크·임베디드·로봇,,,3
+S154,ROS,네트워크·임베디드·로봇,S155,ROS2,11
+S099,LiDAR,네트워크·임베디드·로봇,,,7
+S295,AUTOSAR,네트워크·임베디드·로봇,,,2
+S192,Unity,게임·그래픽스,S193,Unity 3D,6
+S194,Unreal Engine,게임·그래픽스,,,3
+S131,OpenGL,게임·그래픽스,,,2
+S048,DirectX,게임·그래픽스,,,2
+S203,WebGL,게임·그래픽스,,,3
+S185,Three.js,게임·그래픽스,,,2
+S044,D3.js,게임·그래픽스,,,2
+S022,Blender,게임·그래픽스,,,3
+S034,Cinema 4D,게임·그래픽스,,,2
+S059,Figma,디자인·영상 도구,,,27
+S134,Photoshop,디자인·영상 도구,,,20
+S076,Illustrator,디자인·영상 도구,,,14
+S004,After Effects,디자인·영상 도구,,,10
+S141,Premiere Pro,디자인·영상 도구,S506,Premiere,11
+S168,Sketch,디자인·영상 도구,,,3
+S273,Adobe XD,디자인·영상 도구,,,2
+S103,Lottie,디자인·영상 도구,,,5
+S311,Canva,디자인·영상 도구,S723,캔바,2
+S029,CapCut,디자인·영상 도구,S724,캡컷,5
+S458,Midjourney,디자인·영상 도구,,,5
+S090,Jira,협업·문서 도구,,,17
+S039,Confluence,협업·문서 도구,,,6
+S128,Notion,협업·문서 도구,,,12
+S169,Slack,협업·문서 도구,,,7
+S140,PowerPoint,협업·문서 도구,S504|S740,PowerPoint|파워포인트,14
+S747,한글(HWP),협업·문서 도구,,,4
+S063,GA4,마케팅·분석 도구,S062|S071,GA|Google Analytics,17
+S407,GTM,마케팅·분석 도구,,,1
+S008,Amplitude,마케팅·분석 도구,,,5
+S460,Mixpanel,마케팅·분석 도구,,,2
+S307,Braze,마케팅·분석 도구,,,5
+S070,Google Ads,마케팅·분석 도구,,,3
+S456,Meta Ads,마케팅·분석 도구,S107|S672,Meta|메타,7
+S259,카페24,마케팅·분석 도구,,,4
+S695,스마트스토어,마케팅·분석 도구,,,2
+S317,ChatGPT,생성형 AI 도구,,,4
+S318,Claude,생성형 AI 도구,S319,Claude Code,7
+S334,Cursor,생성형 AI 도구,,,1
+S164,Selenium,테스트·QA 도구,,,3
+S135,Playwright,테스트·QA 도구,,,3
+S011,Appium,테스트·QA 도구,,,2
+S138,Postman,테스트·QA 도구,,,2
+S159,SAP,ERP,S161|S160|S162,SAP ERP|SAP CO|SAP FI,9
+S254,정보처리기사,자격증,,,13
+S253,정보보안기사,자격증,,,13
+S037,CISSP,자격증,,,13
+S035,CISA,자격증,,,8
+S040,CPPG,자격증,,,7
+S030,CCNA,자격증,,,4
+S031,CCNP,자격증,,,3
+S260,컴퓨터활용능력,자격증,,,11
+S087,ISTQB,자격증,,,2

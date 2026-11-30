@@ -4,6 +4,7 @@
 입력 (crawler/data/)
   course_features.csv   build_clean_db.py 결과(학과 교육과정·트랙·로드맵 정보)
   offerings.csv         import_timetable.py 결과(분반·교수·시간)
+  syllabus_courses.csv  수업계획서 추출 결과(있으면 개요·주차 내용 등을 과목별로 붙임)
 출력
   ../docs/data/courses.csv   과목 1개 = 1행. 개설 기록은 offerings 열(JSON)에 학기·분반별로 들어감
 
@@ -30,6 +31,41 @@ REAL_CODE = {"GE0001": "SA046200", "GE0002": "SA046100", "GE0003": "SA045900"}
 
 def term_key(y, s):
     return f"{y}-{s}"
+
+
+def add_syllabus(allc: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """수업계획서(syllabus_courses.csv)를 과목별로 합쳐 열로 추가. 분반·학기가 여러 개면 모두 담음"""
+    if not path.exists():
+        return allc
+    sy = pd.read_csv(path, dtype=str, keep_default_na=False).sort_values(["term", "section"], ascending=[False, True])
+    uniq = lambda xs, sep: sep.join(dict.fromkeys(x for x in xs if x))
+    union = lambda xs: ", ".join(dict.fromkeys(i.strip() for x in xs for i in x.split(",") if i.strip()))
+    comp_cols = [c for c in sy.columns if c.startswith("역량_")]
+    rows = {}
+    for code, g in sy.groupby("course_code", sort=False):
+        detail = [{
+            "term": r["term"], "section": r["section"], "professor": r["professor"], "lecture_time": r["lecture_time"],
+            "class_type": r["class_type"], "teaching_method": r["teaching_method"], "language": r["language"],
+            "overview": r["overview"], "objectives": r["objectives"], "methods": r["methods"], "method_note": r["method_note"],
+            "equipment": r["equipment"], "evaluation": r["evaluation"], "textbooks": r["textbooks"],
+            "core_competency": {c[3:]: r[c] for c in comp_cols}, "weekly": r["weekly"],
+        } for _, r in g.iterrows()]
+        rows[code] = {
+            "has_syllabus": "1", "syllabus_count": str(len(g)),
+            "syllabus_sections": "; ".join(f"{r.term} {r.section} {r.professor}" for r in g.itertuples()),
+            "syllabus_overview": uniq(g["overview"], " || "),
+            "syllabus_objectives": uniq(g["objectives"], " || "),
+            "syllabus_methods": union(g["methods"]), "syllabus_equipment": union(g["equipment"]),
+            "syllabus_textbooks": uniq(g["textbooks"], " | "),
+            "syllabus_weekly": " || ".join(f"[{r.term} {r.section} {r.professor}] {r.weekly}" for r in g.itertuples()),
+            "syllabus": json.dumps(detail, ensure_ascii=False),
+        }
+    cols = ["has_syllabus", "syllabus_count", "syllabus_sections", "syllabus_overview", "syllabus_objectives",
+            "syllabus_methods", "syllabus_equipment", "syllabus_textbooks", "syllabus_weekly", "syllabus"]
+    for c in cols:
+        allc[c] = allc["course_code"].map(lambda k: rows.get(k, {}).get(c, "0" if c in ("has_syllabus", "syllabus_count") else ""))
+    print(f"  수업계획서: {len(rows)}과목에 {len(sy)}개 계획서 연결")
+    return allc
 
 
 def main():
@@ -97,6 +133,7 @@ def main():
         if terms and r["status"] != "운영":
             allc.at[i, "status"] = "운영" if any(o["t"].startswith(latest) for o in terms) else r["status"]
 
+    allc = add_syllabus(allc, DATA / "syllabus_courses.csv")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     allc.to_csv(OUT, index=False, encoding="utf-8-sig")
     print(f"→ {OUT}: {len(allc)}과목 (학과 {sum(allc.scope == '학과')}, 교양 {sum(allc.scope == '교양')}, "

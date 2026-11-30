@@ -1,0 +1,11 @@
+﻿dept_id,dept_name,dept_type,site_code,code_prefixes,former_names
+D01,AI융합학부,IT융합대학 학과,aiot,LH|LD,정보시스템공학과
+D02,컴퓨터공학과,IT융합대학 학과,ce,LC,
+D03,융합보안공학과,IT융합대학 학과,cse,LB,
+D04,서비스디자인공학과,IT융합대학 학과,serdesign,LA,서비스·디자인공학과
+D05,IT융합대학 공통,단과대학 공통,itc,LZ,지식서비스공과대학|공과대학
+D06,교양(창의융합대학),교양,generaledu,GE|SS,
+D07,수리통계데이터사이언스학부,타 학과,,,
+D08,심리학과,타 학과,,,
+D09,미디어커뮤니케이션학과,타 학과,,,
+D10,경영학과,타 학과,,,

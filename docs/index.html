@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SSLecture 직무 맞춤 강좌 추천</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --violet:#6C47FF; --violet-deep:#4B2FD1; --violet-tint:#F1EDFF; --violet-line:#DCD3FF;
+  --teal:#0E9384; --teal-tint:#E3F6F3;
+  --amber:#C27C0E; --amber-tint:#FDF3E1;
+  --bg:#F5F4FA; --surface:#FFFFFF; --surface-2:#FAF9FD;
+  --ink:#1D1A2B; --ink-2:#4A4760; --muted:#7A7790; --line:#E7E5F0;
+  --shadow:0 1px 2px rgba(29,26,43,.04),0 8px 24px rgba(76,56,180,.06);
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr) 300px;gap:20px;max-width:1440px;margin:0 auto;padding:20px;min-height:100%}
+.side,.panel{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:26px 18px;position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--violet);padding:0 8px 22px}
+.logo-mark{width:36px;height:36px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;font-size:17px}
+.nav-group{font-size:12.5px;font-weight:600;color:var(--muted);padding:14px 10px 8px}
+.nav{list-style:none;margin:0;padding:0}
+.nav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;font-weight:500;color:var(--ink-2);cursor:pointer}
+.nav button:hover:not([aria-disabled="true"]){background:var(--surface-2)}
+.nav button[aria-current="page"]{background:var(--violet-tint);color:var(--violet);font-weight:700}
+.nav button[aria-disabled="true"]{color:var(--muted);opacity:.55;cursor:not-allowed}
+.nav .dot{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.nav .done .dot{background:var(--violet);border-color:var(--violet);color:#fff}
+.nav .sub{font-size:12px;color:var(--muted);font-weight:400;display:block;line-height:1.3}
+.side-foot{margin-top:24px;padding:14px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.theme-btn{all:unset;cursor:pointer;color:var(--ink-2);font-size:13px;display:flex;gap:8px;align-items:center;padding:6px 0}
+
+.main{min-width:0;display:flex;flex-direction:column;gap:20px;padding-bottom:40px}
+.card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:26px}
+.hero{background:var(--hero,var(--violet));color:#fff;border-radius:var(--r-lg);padding:30px 32px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-60px;width:320px;height:320px;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.18) 0 2px,transparent 3px) 0 0/22px 22px;transform:rotate(12deg);pointer-events:none}
+.hero .kicker{font-size:13px;opacity:.85;margin:0 0 8px}
+.hero h1{font-size:28px;line-height:1.3;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;max-width:22em}
+.hero p{margin:0;opacity:.9;max-width:36em}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 20px;font-size:14px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+
+/* ---------- forms ---------- */
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.field > label,.field > .label{font-weight:600;font-size:14px}
+.hint{font-size:12.5px;color:var(--muted)}
+.dept-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.choice{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:var(--r-md);padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:2px;min-height:72px}
+.choice:hover{border-color:var(--violet-line)}
+.choice[aria-pressed="true"]{border-color:var(--violet);background:var(--violet-tint)}
+.choice b{font-size:15px}
+.choice span{font-size:12px;color:var(--muted)}
+select,.input{height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px;min-width:0}
+select:focus,.input:focus{border-color:var(--violet);outline:none}
+.search{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;height:48px;background:var(--surface);flex:1;min-width:220px}
+.search:focus-within{border-color:var(--violet)}
+.search input{border:0;outline:0;background:transparent;flex:1;height:100%;min-width:0}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:500;background:var(--surface);white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:12px;font-weight:700;font-size:14.5px}
+.btn-primary{background:var(--violet);color:#fff}
+.btn-primary:hover{background:var(--violet-deep)}
+.btn-primary[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+.btn-ghost{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.btn-sm{height:36px;padding:0 14px;font-size:13px;border-radius:10px}
+.footer-nav{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:6px}
+
+/* ---------- course list ---------- */
+.list{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.list-group{padding:10px 16px;background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--muted);border-top:1px solid var(--line)}
+.list-group:first-child{border-top:0}
+.item{display:flex;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer}
+.item:hover{background:var(--surface-2)}
+.item input{width:18px;height:18px;accent-color:var(--violet);flex:none}
+.item .nm{font-weight:600}
+.item .meta{font-size:12.5px;color:var(--muted)}
+.item .grow{flex:1;min-width:0}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--violet-tint);color:var(--violet);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.teal{background:var(--teal-tint);color:var(--teal)}
+.tag.amber{background:var(--amber-tint);color:var(--amber)}
+.tag.plain{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.tray{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.tray button{all:unset;cursor:pointer;font-size:12.5px;padding:5px 10px;border-radius:8px;background:var(--violet-tint);color:var(--violet);font-weight:600}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.sticky-bar{position:sticky;top:0;z-index:2;background:var(--surface);padding-bottom:14px}
+
+/* ---------- jobs ---------- */
+.job-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.job{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:var(--r-md);padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.job:hover{border-color:var(--violet-line)}
+.job[aria-pressed="true"]{border-color:var(--violet);background:var(--violet-tint)}
+.job .t{font-weight:700;font-size:15.5px}
+.job .d{font-size:12.5px;color:var(--muted);line-height:1.45}
+.match{font-size:12px;font-weight:700;color:var(--violet)}
+
+/* ---------- self eval ---------- */
+.eval{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.eval:first-of-type{border-top:0}
+.eval .nm{font-weight:700}
+.scale{display:flex;gap:6px}
+.scale button{all:unset;box-sizing:border-box;cursor:pointer;width:42px;height:42px;border-radius:11px;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--ink-2)}
+.scale button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.scale-legend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);width:234px}
+
+/* ---------- semester ---------- */
+.rail{display:flex;gap:0;overflow-x:auto;padding:4px 2px 2px}
+.rail-step{flex:1;min-width:110px;position:relative;padding-top:22px;font-size:12.5px;color:var(--muted)}
+.rail-step::before{content:"";position:absolute;top:7px;left:0;right:0;height:3px;background:var(--line)}
+.rail-step::after{content:"";position:absolute;top:2px;left:0;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--line)}
+.rail-step.past::before,.rail-step.now::before{background:var(--violet)}
+.rail-step.past::after{background:var(--violet);border-color:var(--violet)}
+.rail-step.now::after{border-color:var(--violet);background:var(--surface);box-shadow:0 0 0 4px var(--violet-tint)}
+.rail-step.now{color:var(--ink);font-weight:700}
+.rail-step b{display:block;font-size:14px}
+.sem-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.sem-title{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:0}
+.sem-sub{opacity:.88;margin:8px 0 0}
+.gap-list{display:flex;flex-direction:column;gap:12px}
+.gap{font-size:13px}
+.gap .top{display:flex;justify-content:space-between;margin-bottom:5px}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.22);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:9px}
+.bar .after{background:rgba(255,255,255,.55)}
+.bar .before{background:#fff}
+.stats{display:flex;gap:26px;margin-top:22px}
+.stat b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.stat span{font-size:12.5px;opacity:.85}
+.rec{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:start;padding:18px 0;border-top:1px solid var(--line)}
+.rec:first-child{border-top:0}
+.rec.off{opacity:.45}
+.score{width:52px;height:52px;border-radius:14px;background:var(--violet-tint);color:var(--violet);display:grid;place-items:center;text-align:center;line-height:1}
+.score b{font-size:17px;font-weight:800;display:block}
+.score small{font-size:10px;font-weight:600}
+.score.teal{background:var(--teal-tint);color:var(--teal)}
+.rec .nm{font-weight:700;font-size:16px}
+.rec .meta{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.rec .why{font-size:13px;color:var(--ink-2)}
+.rec .desc{font-size:12.5px;color:var(--muted);margin-top:6px;max-width:62ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.section-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.formula{font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+
+/* ---------- timetable ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tt-wrap{overflow-x:auto}
+.tt{display:grid;grid-template-columns:56px repeat(5,minmax(110px,1fr));min-width:640px;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;position:relative}
+.tt-h{background:var(--surface-2);text-align:center;font-weight:700;font-size:13px;height:41px;line-height:40px;border-bottom:1px solid var(--line)}
+.tt-time{font-size:11.5px;color:var(--muted);text-align:right;padding:4px 8px 0 0;border-top:1px solid var(--line)}
+.tt-cell{border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.tt-block{position:absolute;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.35;overflow:hidden;color:var(--ink)}
+.tt-block b{display:block;font-size:12.5px}
+.notice{font-size:12.5px;color:var(--amber);background:var(--amber-tint);border-radius:10px;padding:10px 14px}
+
+/* ---------- right panel ---------- */
+.panel h3{font-size:15px;margin:0 0 14px}
+.profile{text-align:center;padding:4px 0 18px;border-bottom:1px solid var(--line)}
+.ring{width:112px;height:112px;margin:4px auto 12px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:14px;border-radius:50%;background:var(--violet-tint);display:grid;place-items:center;font-size:28px;font-weight:800;color:var(--violet)}
+.profile .name{font-weight:800;font-size:17px}
+.profile .sub{font-size:12.5px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:13px;margin:16px 0 0;text-align:left}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600;text-align:right}
+.mini-bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding:10px 4px 0}
+.mini-bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.mini-bars .b{width:100%;max-width:30px;border-radius:7px 7px 4px 4px;background:var(--violet)}
+.mini-bars .b.lo{background:var(--violet-line)}
+.mini-bars small{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.2;max-width:56px}
+.panel section{padding:18px 0;border-bottom:1px solid var(--line)}
+.panel section:last-child{border-bottom:0}
+.small-list{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.small-list li{display:flex;justify-content:space-between;gap:8px}
+.small-list span{color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .shell{grid-template-columns:220px minmax(0,1fr)}
+  .panel{grid-column:2;position:static;max-height:none}
+}
+@media (max-width:820px){
+  .shell{grid-template-columns:1fr;padding:12px;gap:14px}
+  .side{position:static;max-height:none;padding:16px}
+  .side .nav-group,.side-foot{display:none}
+  .side .nav{display:flex;gap:6px;overflow-x:auto}
+  .side .nav li{flex:none}
+  .side .nav .sub{display:none}
+  .logo{padding-bottom:12px}
+  .panel{grid-column:1}
+  .dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sem-hero{grid-template-columns:1fr}
+  .hero{padding:24px}
+  .hero h1{font-size:23px}
+  .card{padding:20px}
+  .eval{grid-template-columns:1fr}
+  .rec{grid-template-columns:44px minmax(0,1fr)}
+  .rec .act{grid-column:2}
+}
+
+/* ---------- print: 시간표만 ---------- */
+.print-only{display:none}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--shadow:none}
+  body{background:#fff}
+  .side,.panel,.no-print,.hero.no-print{display:none!important}
+  .shell{display:block;padding:0}
+  .card{box-shadow:none;padding:0;border-radius:0}
+  .print-only{display:block}
+  .print-sem{page-break-after:always;break-after:page}
+  .tt{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="단계">
+    <div class="logo"><span class="logo-mark" aria-hidden="true">✦</span>SSLecture</div>
+    <div class="nav-group">내 정보 입력</div>
+    <ul class="nav" id="nav-input"></ul>
+    <div class="nav-group">학기별 추천</div>
+    <ul class="nav" id="nav-sem"></ul>
+    <div class="side-foot">
+      <button class="theme-btn" id="resetBtn" type="button">↺ 처음부터 다시</button>
+    </div>
+  </aside>
+
+  <main class="main" id="main" tabindex="-1"></main>
+
+  <aside class="panel" id="panel" aria-label="내 프로필"></aside>
+</div>
+
+<script>
+/* ---------- 데이터: data/ 폴더의 CSV를 불러와 화면용 구조로 바꿈 ---------- */
+const DATA_DIR = "data/";
+const FILES = {
+  courses: "course_features.csv", depts: "department.csv", jobs: "job.csv", jobDept: "job_dept.csv",
+  jobTrack: "job_track.csv", tracks: "track.csv",
+  comps: "example_ncs_competency.csv", courseComp: "example_course_competency.csv",
+  jobComp: "example_job_competency.csv", kmooc: "example_kmooc_courses.csv",
+};
+const TARGET_DEPTS = ["D01", "D02", "D03", "D04"];
+let D, COURSE;
+
+/* 따옴표·쉼표·줄바꿈이 들어간 칸도 읽는 CSV 파서 */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, "");
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (q){
+      if (ch === '"'){ if (text[i + 1] === '"'){ cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ","){ row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r"){
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell !== "" || row.length){ row.push(cell); rows.push(row); }
+  const head = rows.shift() || [];
+  return rows.filter(r => r.some(v => v !== "")).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+async function loadCSV(name){
+  const res = await fetch(DATA_DIR + name);
+  if (!res.ok) throw new Error(`${DATA_DIR}${name} 파일을 찾지 못했어요 (${res.status})`);
+  return parseCSV(await res.text());
+}
+const num = v => v === "" || v == null ? null : Math.round(+v);
+
+async function loadData(){
+  const raw = {};
+  await Promise.all(Object.entries(FILES).map(async ([k, f]) => { raw[k] = await loadCSV(f); }));
+  const depts = Object.fromEntries(raw.depts.filter(d => TARGET_DEPTS.includes(d.dept_id)).map(d => [d.dept_id, d.dept_name]));
+  const tagOf = {};
+  raw.courseComp.forEach(r => (tagOf[r.course_code] ||= []).push(r.competency_id));
+  const courses = raw.courses.map(r => {
+    const dp = TARGET_DEPTS.filter(id => r["rec_" + depts[id]] === "1");
+    if (r.course_code.startsWith("GE")) dp.splice(0, dp.length, ...TARGET_DEPTS);   // 교양 지정과목은 모든 학과
+    return {
+      c: r.course_code, n: r.course_name, dp, cr: num(r.credit), g: num(r.grade), s: r.semester || null,
+      t: r.completion_type || null, op: r.status === "운영" ? 1 : 0, ty: r.course_type, od: r.dept,
+      tr: Object.keys(r).filter(k => k.startsWith("track_") && r[k] === "1").map(k => k.slice(6)),
+      k: tagOf[r.course_code] || [], d: r.description || "",
+      y: r.offered_years ? r.offered_years.split("|").map(x => +x.trim()) : [],
+    };
+  }).filter(c => c.dp.length);
+  const trackDept = Object.fromEntries(raw.tracks.map(t => [t.track_id, t.dept_id]));
+  const jobComp = {};
+  raw.jobComp.forEach(r => (jobComp[r.job_id] ||= []).push(r.competency_id));
+  const jobs = Object.fromEntries(raw.jobs.map(j => {
+    const dp = new Set(raw.jobDept.filter(r => r.job_id === j.job_id).map(r => r.dept_id));
+    const links = raw.jobTrack.filter(r => r.job_id === j.job_id);
+    links.filter(r => r.link_type === "명시").forEach(r => dp.add(trackDept[r.track_id]));
+    return [j.job_id, {n: j.job_name, d: j.description || "", dp: [...dp], tr: links.map(r => r.track_id), k: jobComp[j.job_id] || []}];
+  }));
+  D = {
+    depts, courses, jobs,
+    tracks: Object.fromEntries(raw.tracks.map(t => [t.track_id, {n: t.track_name, dp: t.dept_id}])),
+    comps: Object.fromEntries(raw.comps.map(r => [r.competency_id, r.competency_name])),
+    kmooc: raw.kmooc.map(r => ({c: r.course_id, n: r.title, org: r.org, w: num(r.weeks), lv: r.level, k: r.competency_ids.split("|").filter(Boolean)})),
+  };
+  COURSE = Object.fromEntries(D.courses.map(c => [c.c, c]));
+}
+const TOTAL_GRAD = 130, TARGET_CREDIT = 15, MAX_CREDIT = 18, ALPHA = 0.8, BETA = 0.2;
+
+/* ---------- 상태 ---------- */
+function defaultNext(){
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
+  if (m >= 3 && m <= 8) return {year: y, sem: 2};
+  if (m >= 9) return {year: y + 1, sem: 1};
+  return {year: y, sem: 1};
+}
+const blank = () => ({dept:null, adm:null, next:defaultNext(), grade:null, sem:null,
+  taken:[], job:null, self:{}, selfTouched:{}, excluded:[], page:"info", ttSem:0});
+let S = load() || blank();
+function load(){ try { const s = JSON.parse(localStorage.getItem("sslecture")); return s && s.page ? s : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem("sslecture", JSON.stringify(S)); } catch(e){} }
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const deptName = d => D.depts[d] || "";
+const compName = k => D.comps[k] || k;
+
+/* 다음 학기 학년/학기 자동 계산 */
+function autoGrade(){
+  if (!S.adm) return;
+  const g = S.next.year - S.adm + 1;
+  S.grade = Math.min(Math.max(g, 1), 4);
+  S.sem = S.next.sem;
+}
+function semesters(){
+  if (!S.grade || !S.sem) return [];
+  const done = (S.grade - 1) * 2 + (S.sem - 1);
+  const list = [];
+  let y = S.next.year, s = S.sem, g = S.grade;
+  for (let i = 0; i < Math.max(8 - done, 1); i++){
+    list.push({year: y, sem: s, grade: g});
+    if (s === 1) s = 2; else { s = 1; y++; g++; }
+  }
+  return list;
+}
+
+/* ---------- 학과 과목 ---------- */
+const deptCourses = () => D.courses.filter(c => c.dp.includes(S.dept));
+const takenCredits = () => S.taken.reduce((a, c) => a + (COURSE[c]?.cr || 0), 0);
+const jobOf = () => S.job ? D.jobs[S.job] : null;
+
+function jobsForDept(){
+  const taken = S.taken.map(c => COURSE[c]).filter(Boolean);
+  return Object.entries(D.jobs).filter(([, j]) => j.dp.includes(S.dept)).map(([id, j]) => {
+    const rel = taken.filter(c => c.k.some(k => j.k.includes(k)) || c.tr.some(t => j.tr.includes(t)));
+    return {id, ...j, rel: rel.length};
+  }).sort((a, b) => b.rel - a.rel || a.n.localeCompare(b.n, "ko"));
+}
+/* 이수 과목으로 역량 수준 추천값 계산 (예시 규칙) */
+function suggestedLevel(k){
+  const n = S.taken.filter(c => COURSE[c]?.k.includes(k)).length;
+  return Math.min(5, 1 + Math.round(n * 0.8));
+}
+function ensureSelf(){
+  const j = jobOf(); if (!j) return;
+  j.k.forEach(k => { if (!S.selfTouched[k]) S.self[k] = suggestedLevel(k); });
+}
+
+/* ---------- 추천 (예시 로직: 방법론의 R, F, S 계산) ---------- */
+function semesterMatch(c, sem){ return c.s === `${sem}학기` || c.s === "매학기"; }
+function buildPlan(){
+  const j = jobOf(); if (!j) return [];
+  const level = {...S.self};
+  const used = new Set(S.taken), usedKm = new Set();
+  return semesters().map(sm => {
+    const before = {...level};
+    const g = Object.fromEntries(j.k.map(k => [k, Math.max((5 - level[k]) / 4, 0.05)]));
+    const sumG = Object.values(g).reduce((a, b) => a + b, 0);
+    const R = tags => j.k.reduce((a, k) => a + (tags.includes(k) ? g[k] : 0), 0) / sumG;
+    /* 학습 적합도: 학년이 맞을수록, 우리 학과(또는 단과대 공통) 과목일수록 높음 */
+    const own = c => c.od === deptName(S.dept) || c.od === "IT융합대학 공통" ? 1 : 0.8;
+    const F = c => (c.g == null ? 0.5 : c.g === sm.grade ? 1 : c.g < sm.grade ? 0.75 : 0.3) * own(c);
+    const cand = deptCourses()
+      .filter(c => c.op && c.s && !used.has(c.c) && semesterMatch(c, sm.sem) && (c.g == null || c.g <= sm.grade + 1))
+      .map(c => { const r = R(c.k), f = F(c); return {c, r, f, s: ALPHA * r + BETA * f}; })
+      .filter(x => x.r >= 0.08)
+      .sort((a, b) => b.s - a.s);
+    const picks = []; let cr = 0;
+    for (const x of cand){
+      if (cr >= TARGET_CREDIT) break;
+      if (cr + (x.c.cr || 3) > MAX_CREDIT) continue;
+      picks.push(x); cr += x.c.cr || 3; used.add(x.c.c);
+    }
+    const km = D.kmooc.filter(m => !usedKm.has(m.c))
+      .map(m => ({m, r: R(m.k), f: m.lv === "입문" ? 1 : m.lv === "중급" ? 0.8 : 0.6}))
+      .map(x => ({...x, s: ALPHA * x.r + BETA * x.f}))
+      .filter(x => x.r > 0).sort((a, b) => b.s - a.s).slice(0, 2);
+    km.forEach(x => usedKm.add(x.m.c));
+    picks.forEach(x => { if (!S.excluded.includes(x.c.c)) x.c.k.forEach(k => { if (k in level) level[k] = Math.min(5, level[k] + 0.75); }); });
+    km.forEach(x => x.m.k.forEach(k => { if (k in level) level[k] = Math.min(5, level[k] + 0.5); }));
+    return {...sm, picks, km, before, after: {...level}};
+  });
+}
+
+/* ---------- 예시 시간표 배치 (개설강좌 데이터 연동 전) ---------- */
+const DAYS = ["월","화","수","목","금"];
+function hash(s){ let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
+function layout(picks){
+  const starts = [9, 10.5, 13, 14.5, 16];
+  const opts = [];
+  [[0,2],[1,3]].forEach(pair => starts.forEach(st => opts.push(pair.map(d => ({d, st, len:1.5})))));
+  [4].forEach(d => [9, 13].forEach(st => opts.push([{d, st, len:3}])));
+  const busy = [];
+  const clash = sl => sl.some(a => busy.some(b => a.d === b.d && a.st < b.st + b.len && b.st < a.st + a.len));
+  return picks.map(x => {
+    const h = hash(x.c.c);
+    for (let i = 0; i < opts.length; i++){
+      const sl = opts[(h + i) % opts.length];
+      if (!clash(sl)){ busy.push(...sl); return {x, slots: sl}; }
+    }
+    return {x, slots: []};
+  });
+}
+
+/* ---------- 화면 ---------- */
+const PAGES_INPUT = [
+  {id:"info", t:"기본 정보", s:"학과·학번"},
+  {id:"courses", t:"이수 과목", s:"들은 과목 고르기"},
+  {id:"job", t:"희망 직무", s:"학과 기준 직무"},
+  {id:"self", t:"역량 자기평가", s:"직무 역량 1~5점"},
+];
+function reachable(id){
+  if (id === "info") return true;
+  if (!S.dept || !S.adm) return false;
+  if (id === "courses") return true;
+  if (id === "job") return true;
+  if (!S.job) return false;
+  return true;
+}
+function go(id){ if (!reachable(id)) return; S.page = id; save(); render(); document.getElementById("main").focus({preventScroll:true}); window.scrollTo({top:0}); }
+
+function renderNav(plan){
+  const order = ["info","courses","job","self"];
+  const idx = order.indexOf(S.page);
+  document.getElementById("nav-input").innerHTML = PAGES_INPUT.map((p, i) => {
+    const done = (i < idx || S.page.startsWith("sem") || S.page === "tt") && reachable(p.id);
+    return `<li class="${done ? "done" : ""}"><button type="button" data-go="${p.id}" ${S.page === p.id ? 'aria-current="page"' : ""} aria-disabled="${!reachable(p.id)}">
+      <span class="dot">${done ? "✓" : i + 1}</span><span>${p.t}<span class="sub">${p.s}</span></span></button></li>`;
+  }).join("");
+  const sems = plan.map((sm, i) => `<li><button type="button" data-go="sem${i}" ${S.page === "sem" + i ? 'aria-current="page"' : ""} aria-disabled="${!S.job}">
+      <span class="dot">${i + 1}</span><span>${sm.year}년 ${sm.sem}학기<span class="sub">${sm.grade}학년 ${sm.sem}학기</span></span></button></li>`).join("");
+  document.getElementById("nav-sem").innerHTML = (sems || `<li><button type="button" aria-disabled="true"><span class="dot">·</span><span>정보를 입력하면<span class="sub">남은 학기가 나타나요</span></span></button></li>`)
+    + `<li><button type="button" data-go="tt" ${S.page === "tt" ? 'aria-current="page"' : ""} aria-disabled="${!S.job}"><span class="dot">▦</span><span>시간표<span class="sub">추천 과목 모아 보기</span></span></button></li>`;
+}
+
+function renderPanel(plan){
+  const cr = takenCredits(), pct = Math.min(cr / TOTAL_GRAD, 1);
+  const C = 2 * Math.PI * 50;
+  const j = jobOf();
+  const bars = j ? j.k.map(k => ({k, v: S.self[k] || 1})) : [];
+  const recCr = plan.reduce((a, sm) => a + sm.picks.filter(x => !S.excluded.includes(x.c.c)).reduce((b, x) => b + (x.c.cr || 0), 0), 0);
+  document.getElementById("panel").innerHTML = `
+    <h3>내 프로필</h3>
+    <div class="profile">
+      <div class="ring" role="img" aria-label="졸업학점 ${TOTAL_GRAD}학점 중 ${cr}학점 이수">
+        <svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="var(--line)" stroke-width="7"/>
+        <circle cx="56" cy="56" r="50" fill="none" stroke="var(--violet)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
+        <div class="in">${S.dept ? deptName(S.dept).slice(0, 1) : "✦"}</div>
+      </div>
+      <div class="name">${S.dept ? esc(deptName(S.dept)) : "학과를 골라주세요"}</div>
+      <div class="sub">${S.adm ? `${S.adm}학번` : "학번 미입력"}${S.grade ? `, 다음 학기 ${S.grade}학년 ${S.sem}학기` : ""}</div>
+      <dl class="kv">
+        <dt>이수 과목</dt><dd>${S.taken.length}과목</dd>
+        <dt>이수 학점</dt><dd>${cr}학점</dd>
+        <dt>희망 직무</dt><dd>${j ? esc(j.n) : "-"}</dd>
+        <dt>추천 학점 합계</dt><dd>${j ? recCr + "학점" : "-"}</dd>
+      </dl>
+    </div>
+    <section>
+      <h3>직무 역량 자기평가</h3>
+      ${j ? `<div class="mini-bars">${bars.map(b => `<div class="col" title="${esc(compName(b.k))} ${b.v}점">
+        <div class="b ${b.v <= 2 ? "lo" : ""}" style="height:${b.v * 18}px"></div><small>${esc(compName(b.k).split("·")[0].slice(0, 8))}</small></div>`).join("")}</div>
+        <p class="hint" style="margin:8px 0 0">옅은 막대는 2점 이하로 보완이 필요한 역량이에요.</p>`
+        : `<p class="hint" style="margin:0">희망 직무를 고르면 직무 역량이 나타나요.</p>`}
+    </section>
+    <section>
+      <h3>데이터 안내</h3>
+      <ul class="small-list">
+        <li>교내 강좌<span>학과 교육과정 ${D.courses.length}개</span></li>
+        <li>외부 강좌<span>K-MOOC 예시 ${D.kmooc.length}개</span></li>
+        <li>역량 태그<span>NCS 예시 ${Object.keys(D.comps).length}개</span></li>
+      </ul>
+    </section>`;
+}
+
+/* ----- 1. 기본 정보 ----- */
+function pageInfo(){
+  const years = []; for (let y = S.next.year; y >= 2018; y--) years.push(y);
+  const ready = S.dept && S.adm;
+  return `
+  <section class="hero">
+    <p class="kicker">교내 강좌와 K-MOOC를 함께</p>
+    <h1>희망 직무에 맞춰 남은 학기의 강좌를 한 학기씩 추천해 드려요</h1>
+    <p>학과와 학번, 들은 과목, 희망 직무와 역량 자기평가를 입력하면 부족한 역량을 채우는 강좌를 학기별로 보여 주고, 마지막에 시간표로 정리해 드려요.</p>
+  </section>
+  <section class="card">
+    <h2>기본 정보</h2>
+    <p class="lede">학과와 학번에 따라 고를 수 있는 과목과 직무가 달라져요.</p>
+    <div class="field"><span class="label" id="lbDept">학과</span>
+      <div class="dept-grid" role="group" aria-labelledby="lbDept">
+        ${Object.entries(D.depts).map(([id, n]) => `<button type="button" class="choice" data-dept="${id}" aria-pressed="${S.dept === id}">
+          <b>${n}</b><span>과목 ${D.courses.filter(c => c.dp.includes(id)).length}개</span></button>`).join("")}
+      </div></div>
+    <div class="row" style="align-items:flex-start;gap:18px">
+      <div class="field" style="flex:1;min-width:180px"><label for="adm">학번(입학연도)</label>
+        <select id="adm"><option value="">선택</option>${years.map(y => `<option value="${y}" ${S.adm == y ? "selected" : ""}>${y}학번</option>`).join("")}</select></div>
+      <div class="field" style="flex:1.4;min-width:260px"><span class="label">다음 학기</span>
+        <div class="row" style="gap:8px;flex-wrap:nowrap">
+          <select id="gr" aria-label="학년" ${S.adm ? "" : "disabled"}>${[1,2,3,4].map(g => `<option value="${g}" ${S.grade == g ? "selected" : ""}>${g}학년</option>`).join("")}</select>
+          <select id="sm" aria-label="학기" ${S.adm ? "" : "disabled"}>${[1,2].map(s => `<option value="${s}" ${S.sem == s ? "selected" : ""}>${s}학기</option>`).join("")}</select>
+        </div>
+        <span class="hint">${S.next.year}년 ${S.next.sem}학기 기준으로 자동 계산했어요. 휴학했다면 바꿔 주세요.</span></div>
+    </div>
+  </section>
+  <div class="footer-nav"><span class="hint">${ready ? `남은 학기 ${semesters().length}개를 추천해요.` : "학과와 학번을 고르면 다음으로 넘어갈 수 있어요."}</span>
+    <button class="btn btn-primary" data-go="courses" aria-disabled="${!ready}">이수 과목 고르기</button></div>`;
+}
+
+/* ----- 2. 이수 과목 ----- */
+let q = "", gFilter = 0, showAll = false;
+/* 내 학번 이후 교육과정에 편성된 과목(교양 지정과목 포함) */
+const myEra = c => !c.y.length || c.y.some(y => y >= S.adm);
+function pageCourses(){
+  return `
+  <section class="card">
+    <h2>이수 과목</h2>
+    <p class="lede">${esc(deptName(S.dept))}에서 전공으로 인정되는 과목과 교양 지정과목이에요. 들은 과목을 모두 골라 주세요.</p>
+    <div class="sticky-bar">
+      <div class="row">
+        <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="과목명이나 교과목번호로 찾기" value="${esc(q)}" autocomplete="off"></label>
+        ${S.grade > 1 ? `<button class="btn btn-ghost btn-sm" id="autoTake" type="button" title="학년별로 그 해 교육과정의 우리 학과 핵심전공 과목을 골라요">${S.grade - 1}학년까지 핵심전공 한 번에 고르기</button>` : ""}
+      </div>
+      <div class="row between" style="margin-top:12px">
+        <div class="row" style="gap:6px">${["전체","1학년","2학년","3학년","4학년","교양·기타"].map((t, i) => `<button type="button" class="chip" data-g="${i}" aria-pressed="${gFilter === i}">${t}</button>`).join("")}</div>
+        <label class="hint row" style="gap:6px;cursor:pointer"><input type="checkbox" id="showAll" ${showAll ? "checked" : ""} style="accent-color:var(--violet)">${S.adm}학번 이전 교육과정 과목도 보기</label>
+      </div>
+    </div>
+    <div class="list" id="clist"></div>
+  </section>
+  <section class="card">
+    <div class="section-h"><h2 style="font-size:16px">고른 과목 <span id="tcount">${S.taken.length}</span>개, <span id="tcr">${takenCredits()}</span>학점</h2>
+      <button class="btn btn-ghost btn-sm" id="clearTake" type="button">모두 해제</button></div>
+    <div class="tray" id="tray"></div>
+  </section>
+  <div class="footer-nav"><button class="btn btn-ghost" data-go="info">이전</button>
+    <button class="btn btn-primary" data-go="job">희망 직무 고르기</button></div>`;
+}
+function courseRows(){
+  const qq = q.trim().replace(/\s/g, "").toLowerCase();
+  const list = deptCourses().filter(c => {
+    if (!showAll && !myEra(c)) return false;
+    if (qq && !(c.n.replace(/\s/g, "").toLowerCase().includes(qq) || c.c.toLowerCase().includes(qq))) return false;
+    if (gFilter >= 1 && gFilter <= 4) return c.g === gFilter;
+    if (gFilter === 5) return c.g == null;
+    return true;
+  });
+  if (!list.length) return `<div class="empty">'${esc(q)}'에 맞는 과목이 없어요. 띄어쓰기 없이 일부만 입력해 보세요.</div>`;
+  const groups = {};
+  list.forEach(c => { const k = c.g ? `${c.g}학년` : "교양·기타"; (groups[k] ||= []).push(c); });
+  return Object.keys(groups).sort().map(k => `<div class="list-group">${k}, ${groups[k].length}과목</div>` +
+    groups[k].sort((a, b) => (a.s || "").localeCompare(b.s || "") || a.n.localeCompare(b.n, "ko")).map(c => `
+    <label class="item"><input type="checkbox" data-take="${c.c}" ${S.taken.includes(c.c) ? "checked" : ""}>
+      <span class="grow"><span class="nm">${esc(c.n)}</span>
+      <span class="meta"> ${c.c}${c.cr ? `, ${c.cr}학점` : ""}${c.s ? `, ${c.s}` : ""}</span></span>
+      ${c.t ? `<span class="tag plain">${esc(c.t)}</span>` : ""}${c.op ? "" : `<span class="tag amber">현재 미편성</span>`}
+    </label>`).join("")).join("");
+}
+function trayHtml(){
+  return S.taken.length ? S.taken.map(c => `<button type="button" data-untake="${c}" aria-label="${esc(COURSE[c]?.n)} 해제">${esc(COURSE[c]?.n || c)} ✕</button>`).join("")
+    : `<span class="hint">아직 고른 과목이 없어요. 신입생이라면 비워 두고 넘어가도 돼요.</span>`;
+}
+
+/* ----- 3. 희망 직무 ----- */
+let jq = "";
+function pageJob(){
+  const jobs = jobsForDept().filter(j => !jq || j.n.replace(/\s/g, "").includes(jq.replace(/\s/g, "")));
+  return `
+  <section class="card">
+    <h2>희망 직무</h2>
+    <p class="lede">${esc(deptName(S.dept))} 진로 자료에 나온 직무예요. 들은 과목과 많이 연결된 직무가 먼저 보여요.</p>
+    <label class="search" style="margin-bottom:16px"><span aria-hidden="true">⌕</span><input id="jq" type="search" placeholder="직무 찾기" value="${esc(jq)}"></label>
+    <div class="job-grid">${jobs.map(j => `<button type="button" class="job" data-job="${j.id}" aria-pressed="${S.job === j.id}">
+      <span class="t">${esc(j.n)}</span>
+      ${j.d ? `<span class="d">${esc(j.d.length > 90 ? j.d.slice(0, 90) + "…" : j.d)}</span>` : ""}
+      <span>${j.k.map(k => `<span class="tag">${esc(compName(k))}</span>`).join("")}</span>
+      <span class="match">${j.rel ? `들은 과목 ${j.rel}개와 연결` : "아직 연결된 이수 과목 없음"}</span>
+    </button>`).join("") || `<div class="empty">찾는 직무가 없어요.</div>`}</div>
+  </section>
+  <div class="footer-nav"><button class="btn btn-ghost" data-go="courses">이전</button>
+    <button class="btn btn-primary" data-go="self" aria-disabled="${!S.job}">역량 자기평가하기</button></div>`;
+}
+
+/* ----- 4. 역량 자기평가 ----- */
+function pageSelf(){
+  const j = jobOf();
+  return `
+  <section class="card">
+    <h2>${esc(j.n)}에게 필요한 역량</h2>
+    <p class="lede">들은 과목을 바탕으로 점수를 미리 넣어 두었어요. 스스로 생각하는 수준으로 고쳐 주세요. 점수가 낮을수록 그 역량을 채우는 강좌가 먼저 추천돼요.</p>
+    ${j.k.map(k => {
+      const n = S.taken.filter(c => COURSE[c]?.k.includes(k)).length;
+      return `<div class="eval"><div><div class="nm">${esc(compName(k))}</div>
+        <div class="hint">${n ? `관련 과목 ${n}개를 들었어요` : "관련 과목을 아직 듣지 않았어요"}${S.selfTouched[k] ? "" : ", 추천값"}</div></div>
+        <div><div class="scale" role="group" aria-label="${esc(compName(k))} 점수">${[1,2,3,4,5].map(v => `<button type="button" data-self="${k}" data-v="${v}" aria-pressed="${S.self[k] === v}">${v}</button>`).join("")}</div>
+        <div class="scale-legend"><span>처음 배움</span><span>실무 가능</span></div></div></div>`;
+    }).join("")}
+    <p class="formula" style="margin:18px 0 0">NCS 역량과 과목 태그는 아직 예시 데이터예요. 실제 NCS 능력단위로 바꾸면 같은 화면에서 그대로 쓸 수 있어요.</p>
+  </section>
+  <div class="footer-nav"><button class="btn btn-ghost" data-go="job">이전</button>
+    <button class="btn btn-primary" data-go="sem0">추천 강좌 보기</button></div>`;
+}
+
+/* ----- 5. 학기 추천 ----- */
+function pageSem(plan, i){
+  const sm = plan[i]; if (!sm) return `<div class="card empty">추천할 학기가 없어요. 기본 정보의 다음 학기를 확인해 주세요.</div>`;
+  const j = jobOf();
+  const on = sm.picks.filter(x => !S.excluded.includes(x.c.c));
+  const cr = on.reduce((a, x) => a + (x.c.cr || 0), 0);
+  const rail = plan.map((p, k) => `<div class="rail-step ${k < i ? "past" : k === i ? "now" : ""}"><b>${p.year}-${p.sem}</b>${p.grade}학년 ${p.sem}학기</div>`).join("");
+  const gaps = j.k.map(k => ({k, b: sm.before[k], a: sm.after[k]})).sort((x, y) => x.b - y.b);
+  const isLast = i === plan.length - 1;
+  return `
+  <section class="card no-print" style="padding:18px 22px"><div class="rail" aria-label="남은 학기">${rail}</div></section>
+  <section class="hero">
+    <div class="sem-hero">
+      <div>
+        <p class="kicker">${esc(j.n)}을 목표로 하는 ${i + 1}번째 학기</p>
+        <h1 class="sem-title">${sm.year}년 ${sm.sem}학기</h1>
+        <p class="sem-sub">${sm.grade}학년 ${sm.sem}학기에 들으면 좋은 강좌예요.</p>
+        <div class="stats">
+          <div class="stat"><b>${on.length}</b><span>교내 강좌</span></div>
+          <div class="stat"><b>${cr}</b><span>학점</span></div>
+          <div class="stat"><b>${sm.km.length}</b><span>K-MOOC</span></div>
+        </div>
+      </div>
+      <div class="gap-list" aria-label="역량 변화">
+        ${gaps.map(g => `<div class="gap"><div class="top"><span>${esc(compName(g.k))}</span><span>${g.b.toFixed(1)} → ${g.a.toFixed(1)}</span></div>
+          <div class="bar"><i class="after" style="width:${g.a / 5 * 100}%"></i><i class="before" style="width:${g.b / 5 * 100}%"></i></div></div>`).join("")}
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="section-h"><h2>교내 강좌</h2><span class="hint">${esc(deptName(S.dept))} 교육과정에서 ${sm.sem}학기 개설 과목</span></div>
+    <p class="lede">점수가 높은 순이에요. 이번 학기에 듣지 않을 과목은 빼 두면 시간표에서도 빠져요.</p>
+    ${sm.picks.length ? sm.picks.map(x => {
+      const off = S.excluded.includes(x.c.c);
+      const hit = x.c.k.filter(k => j.k.includes(k));
+      return `<div class="rec ${off ? "off" : ""}">
+        <div class="score" title="최종 추천 점수 S"><span><b>${Math.round(x.s * 100)}</b><small>점</small></span></div>
+        <div><div class="nm">${esc(x.c.n)}</div>
+          <div class="meta">${x.c.c}, ${x.c.cr || "-"}학점, ${x.c.g ? x.c.g + "학년 " : ""}${esc(x.c.t || "")}</div>
+          <div class="why">${hit.map(k => `<span class="tag">${esc(compName(k))}</span>`).join("")} 보완 ${Math.round(x.r * 100)}%, 적합도 ${Math.round(x.f * 100)}%</div>
+          ${x.c.d ? `<p class="desc">${esc(x.c.d)}</p>` : ""}</div>
+        <div class="act"><button class="btn btn-ghost btn-sm" type="button" data-ex="${x.c.c}">${off ? "다시 넣기" : "빼기"}</button></div>
+      </div>`;
+    }).join("") : `<div class="empty">이번 학기에 개설되는 과목 중 부족한 역량과 연결된 과목이 없어요. K-MOOC 강좌로 채워 보세요.</div>`}
+  </section>
+  <section class="card">
+    <div class="section-h"><h2>K-MOOC 강좌</h2><span class="tag teal">예시 데이터</span></div>
+    <p class="lede">학교 수업으로 채우기 어려운 역량을 온라인으로 보완해요. 시간 제약 없이 들을 수 있어요.</p>
+    ${sm.km.map(x => `<div class="rec">
+      <div class="score teal"><span><b>${Math.round(x.s * 100)}</b><small>점</small></span></div>
+      <div><div class="nm">${esc(x.m.n)}</div>
+        <div class="meta">${esc(x.m.org)}, ${x.m.w}주, ${x.m.lv}</div>
+        <div class="why">${x.m.k.filter(k => j.k.includes(k)).map(k => `<span class="tag teal">${esc(compName(k))}</span>`).join("")}</div></div><div></div>
+    </div>`).join("") || `<div class="empty">추천할 K-MOOC 강좌가 없어요.</div>`}
+  </section>
+  <p class="formula">추천 점수 S = ${ALPHA} × 역량 보완 점수 R + ${BETA} × 학습 적합도 F. R은 자기평가 점수가 낮은 역량을 얼마나 채우는지, F는 학년이 맞는지(K-MOOC는 난이도)로 계산한 예시 값이에요.</p>
+  <div class="footer-nav">
+    <button class="btn btn-ghost" data-go="${i === 0 ? "self" : "sem" + (i - 1)}">이전</button>
+    <button class="btn btn-primary" data-go="${isLast ? "tt" : "sem" + (i + 1)}">${isLast ? "시간표로 정리하기" : `${plan[i + 1].year}년 ${plan[i + 1].sem}학기 보기`}</button>
+  </div>`;
+}
+
+/* ----- 6. 시간표 ----- */
+const HUES = ["#6C47FF","#0E9384","#D9480F","#2F6FEB","#B4237A","#5F7A00"];
+function timetableHtml(sm){
+  const on = sm.picks.filter(x => !S.excluded.includes(x.c.c));
+  const placed = layout(on);
+  const H0 = 9, H1 = 18, ROW = 54; // 1시간 = 54px
+  const hours = []; for (let h = H0; h < H1; h++) hours.push(h);
+  let grid = `<div class="tt-h"></div>` + DAYS.map(d => `<div class="tt-h">${d}</div>`).join("");
+  hours.forEach(h => { grid += `<div class="tt-time" style="height:${ROW}px">${h}:00</div>` + DAYS.map(() => `<div class="tt-cell"></div>`).join(""); });
+  const blocks = placed.flatMap((p, i) => p.slots.map(sl => {
+    const col = HUES[i % HUES.length];
+    const top = 41 + (sl.st - H0) * ROW, h = sl.len * ROW - 4;
+    return `<div class="tt-block" style="top:${top}px;height:${h}px;left:calc(56px + (100% - 56px) / 5 * ${sl.d} + 3px);width:calc((100% - 56px) / 5 - 6px);background:color-mix(in srgb, ${col} 16%, var(--surface));border-left:4px solid ${col}">
+      <b>${esc(p.x.c.n)}</b>${fmt(sl.st)}~${fmt(sl.st + sl.len)}</div>`;
+  })).join("");
+  return `<div class="tt-wrap"><div class="tt">${grid}${blocks}</div></div>
+    ${sm.km.length ? `<div style="margin-top:14px"><b style="font-size:14px">온라인(K-MOOC, 시간 자유)</b>
+      <div style="margin-top:6px">${sm.km.map(x => `<span class="tag teal">${esc(x.m.n)}</span>`).join("")}</div></div>` : ""}`;
+}
+function fmt(h){ const m = Math.round((h % 1) * 60); return `${Math.floor(h)}:${String(m).padStart(2, "0")}`; }
+function pageTT(plan){
+  const i = Math.min(S.ttSem, plan.length - 1), sm = plan[i];
+  const on = sm.picks.filter(x => !S.excluded.includes(x.c.c));
+  return `
+  <section class="card no-print">
+    <div class="section-h"><div><h2>추천 강좌 시간표</h2><p class="lede" style="margin:0">학기를 골라 확인하고, 인쇄하면 모든 학기가 한 장씩 출력돼요.</p></div>
+      <button class="btn btn-primary btn-sm" id="printBtn" type="button">시간표 인쇄하기</button></div>
+    <div class="tabs" style="margin-top:16px">${plan.map((p, k) => `<button type="button" class="chip" data-tt="${k}" aria-pressed="${k === i}">${p.year}년 ${p.sem}학기</button>`).join("")}</div>
+  </section>
+  <section class="card no-print">
+    <div class="section-h"><h2>${sm.year}년 ${sm.sem}학기</h2><span class="hint">${on.length}과목, ${on.reduce((a, x) => a + (x.c.cr || 0), 0)}학점</span></div>
+    <p class="notice">요일과 시간은 예시예요. 개설강좌(수강편람) 데이터를 넣으면 실제 시간으로 바뀌어요.</p>
+    <div style="margin-top:16px">${timetableHtml(sm)}</div>
+  </section>
+  <div class="print-only">
+    <h1 style="font-size:20px;margin:0 0 4px">${esc(deptName(S.dept))} ${S.adm}학번, 희망 직무 ${esc(jobOf().n)}</h1>
+    ${plan.map(p => `<div class="print-sem"><h2 style="margin:18px 0 10px">${p.year}년 ${p.sem}학기 (${p.grade}학년)</h2>${timetableHtml(p)}</div>`).join("")}
+  </div>
+  <div class="footer-nav no-print"><button class="btn btn-ghost" data-go="sem${plan.length - 1}">이전</button>
+    <button class="btn btn-ghost" data-go="info">입력 정보 바꾸기</button></div>`;
+}
+
+/* ---------- 렌더 & 이벤트 ---------- */
+function render(){
+  if (!reachable(S.page.startsWith("sem") || S.page === "tt" ? "self" : S.page)) S.page = "info";
+  if (S.job) ensureSelf();
+  const plan = S.job ? buildPlan() : semesters().map(s => ({...s, picks: [], km: []}));
+  renderNav(plan); renderPanel(plan);
+  const m = document.getElementById("main");
+  if (S.page === "info") m.innerHTML = pageInfo();
+  else if (S.page === "courses"){ m.innerHTML = pageCourses(); document.getElementById("clist").innerHTML = courseRows(); document.getElementById("tray").innerHTML = trayHtml(); }
+  else if (S.page === "job") m.innerHTML = pageJob();
+  else if (S.page === "self") m.innerHTML = pageSelf();
+  else if (S.page.startsWith("sem")) m.innerHTML = pageSem(plan, +S.page.slice(3));
+  else if (S.page === "tt") m.innerHTML = pageTT(plan);
+}
+function refreshCourses(){
+  document.getElementById("clist").innerHTML = courseRows();
+  document.getElementById("tray").innerHTML = trayHtml();
+  document.getElementById("tcount").textContent = S.taken.length;
+  document.getElementById("tcr").textContent = takenCredits();
+  renderPanel(S.job ? buildPlan() : []);
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,[data-take]");
+  if (!t) return;
+  if (t.dataset.go){ if (t.getAttribute("aria-disabled") === "true") return; go(t.dataset.go); return; }
+  if (t.dataset.dept){
+    if (S.dept !== t.dataset.dept){ S.dept = t.dataset.dept; S.taken = []; S.job = null; S.self = {}; S.selfTouched = {}; S.excluded = []; }
+    save(); render(); return;
+  }
+  if (t.dataset.untake){ S.taken = S.taken.filter(c => c !== t.dataset.untake); save(); refreshCourses(); return; }
+  if (t.dataset.g){ gFilter = +t.dataset.g; render(); return; }
+  if (t.id === "autoTake"){
+    const g = S.grade || 1, names = new Set(S.taken.map(c => COURSE[c]?.n.replace(/\s/g, "")));
+    deptCourses()
+      .filter(c => c.g && c.g < g && c.t === "핵심전공" && c.y.includes(S.adm + c.g - 1) && (c.od === deptName(S.dept) || c.od === "IT융합대학 공통"))
+      .forEach(c => { const k = c.n.replace(/\s/g, ""); if (!names.has(k)){ names.add(k); S.taken.push(c.c); } });
+    save(); refreshCourses(); return;
+  }
+  if (t.id === "clearTake"){ S.taken = []; save(); refreshCourses(); return; }
+  if (t.dataset.job){ if (S.job !== t.dataset.job){ S.job = t.dataset.job; S.self = {}; S.selfTouched = {}; S.excluded = []; } save(); render(); return; }
+  if (t.dataset.self){ S.self[t.dataset.self] = +t.dataset.v; S.selfTouched[t.dataset.self] = true; save(); render(); return; }
+  if (t.dataset.ex){ const c = t.dataset.ex; S.excluded = S.excluded.includes(c) ? S.excluded.filter(x => x !== c) : [...S.excluded, c]; save(); render(); return; }
+  if (t.dataset.tt){ S.ttSem = +t.dataset.tt; save(); render(); return; }
+  if (t.id === "printBtn"){ window.print(); return; }
+  if (t.id === "resetBtn"){ if (confirm("입력한 내용을 모두 지우고 처음부터 시작할까요?")){ S = blank(); save(); render(); } return; }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.take){
+    const c = t.dataset.take;
+    S.taken = t.checked ? [...new Set([...S.taken, c])] : S.taken.filter(x => x !== c);
+    save(); refreshCourses(); return;
+  }
+  if (t.id === "showAll"){ showAll = t.checked; document.getElementById("clist").innerHTML = courseRows(); return; }
+  if (t.id === "adm"){ S.adm = t.value ? +t.value : null; autoGrade(); save(); render(); return; }
+  if (t.id === "gr"){ S.grade = +t.value; save(); render(); return; }
+  if (t.id === "sm"){ S.sem = +t.value; save(); render(); return; }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "q"){ q = e.target.value; document.getElementById("clist").innerHTML = courseRows(); }
+  if (e.target.id === "jq"){ jq = e.target.value; const pos = e.target.selectionStart; render(); const el = document.getElementById("jq"); el.focus(); el.setSelectionRange(pos, pos); }
+});
+try { localStorage.removeItem("sslecture-theme"); } catch(e){}
+document.getElementById("main").innerHTML = `<div class="card empty">강좌 데이터를 불러오는 중이에요.</div>`;
+loadData().then(render).catch(err => {
+  const local = location.protocol === "file:";
+  document.getElementById("main").innerHTML = `<section class="card"><h2>데이터를 불러오지 못했어요</h2>
+    <p class="lede">${esc(err.message)}</p>
+    ${local ? `<p class="notice">파일을 더블클릭해서 열면 브라우저가 CSV 읽기를 막아요. 폴더에서 <b>python -m http.server</b>를 실행한 뒤 http://localhost:8000 으로 열거나, GitHub Pages에 올려서 확인해 주세요.</p>`
+            : `<p class="notice">index.html 옆에 data 폴더가 있고, 그 안에 CSV 파일 ${Object.keys(FILES).length}개가 모두 있는지 확인해 주세요.</p>`}
+  </section>`;
+});
+</script>
+</body>
+</html>

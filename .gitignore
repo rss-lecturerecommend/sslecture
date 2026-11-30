@@ -1,0 +1,15 @@
+# 파이썬 가상환경·캐시
+venv/
+.venv/
+__pycache__/
+
+# 크롤러 실행 결과 (필요하면 각자 다시 생성)
+crawler/out/
+crawler/final/
+crawler/clean/
+*.db
+
+# 엑셀 임시 파일, OS 파일
+~$*
+.DS_Store
+Thumbs.db

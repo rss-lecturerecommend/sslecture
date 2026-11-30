@@ -25,6 +25,11 @@ LD046900,빅데이터분석,S143,Python
 LD046900,빅데이터분석,S173,Spark
 LD046900,빅데이터분석,S498,Pandas
 LD047100,자연어처리,S414,Hugging Face
+LD047200,컴퓨터그래픽스,S131,OpenGL
+LD047800,캡스톤디자인,S140,PowerPoint
+LD048000,융합캡스톤디자인,S140,PowerPoint
+LH000100,AI융합개론,S097,LangChain
+LH000100,AI융합개론,S444,LlamaIndex
 LH000200,고급파이썬프로그래밍,S143,Python
 LH000200,고급파이썬프로그래밍,S498,Pandas
 LH000300,모바일프로그래밍,S009,Android
@@ -34,6 +39,7 @@ LH000800,마이크로컨트롤러응용실습,S105,MCU
 LH000800,마이크로컨트롤러응용실습,S188,UART
 LH000900,IoT기본실습,S075,I2C
 LH000900,IoT기본실습,S105,MCU
+LH000900,IoT기본실습,S188,UART
 LH001000,AI서비스설계,S143,Python
 LH001100,컴퓨터그래픽스,S131,OpenGL
 LH001300,클라우드컴퓨팅AI,S016,AWS
@@ -43,11 +49,13 @@ LH001900,고급IoT시스템설계,S075,I2C
 LH001900,고급IoT시스템설계,S100,Linux
 LH001900,고급IoT시스템설계,S114,MQTT
 LH001900,고급IoT시스템설계,S130,OpenCV
+LH001900,고급IoT시스템설계,S143,Python
 LH002000,모빌리티서비스,S143,Python
 LH002000,모빌리티서비스,S154,ROS
 LH002100,메타버스의 이해,S192,Unity
 LH002300,자율이동체 시스템,S099,LiDAR
 LH002400,생성형AI프로젝트,S097,LangChain
+LH002500,인공지능수학,S143,Python
 LH002600,지능형 게임,S192,Unity
 LH002700,병렬컴퓨팅,S043,CUDA
 LH003100,빅데이터 엔지니어링,S173,Spark
@@ -61,6 +69,6 @@ LH003900,데이터베이스,S177,SQL
 LH004100,자바프로그래밍,S088,Java
 LH004200,고급C++프로그래밍,S026,C++
 LZ000100,C++프로그래밍,S026,C++
-SA045900,미적분과 벡터해석 기초,S143,Python
 SA046200,파이썬 프로그래밍,S143,Python
+SA045900,미적분과 벡터해석 기초,S143,Python
 SS103100,전자공학의 기초와 활용,S105,MCU

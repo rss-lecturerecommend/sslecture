@@ -1,0 +1,40 @@
+# 채용공고 데이터
+
+`korean_it_recruit_dedup.parquet`: 한국 IT 채용공고 39,571건 (34.8 MB)
+
+- 출처: Hugging Face [young-cc/korean-it-recruit-dataset](https://huggingface.co/datasets/young-cc/korean-it-recruit-dataset)
+- 원본 201,740행에서 같은 공고(`source` + `job_id`)를 하나만 남기고, zstd로 압축
+- 다시 만들기: `python data/build_recruit_dataset.py`
+
+```python
+import pandas as pd
+df = pd.read_parquet("data/korean_it_recruit_dedup.parquet")
+```
+
+## 출처별 공고 수
+
+| source | 공고 수 |
+|---|---|
+| saramin | 25,950 |
+| jobkorea | 9,842 |
+| wanted | 3,779 |
+
+## 열
+
+| 열 | 내용 |
+|---|---|
+| source, job_id | 출처 사이트, 공고 ID |
+| company, title, location, experience_level | 회사, 제목, 지역, 경력 (**saramin은 전부 비어 있음**) |
+| raw_text | 공고 원문 |
+| final_techs | IT 기술 스택 (이름 통일됨) |
+| hard_skills | 직무 역량·기술 (공고 표현 그대로) |
+| soft_skills | 태도·대인 역량 |
+| preferences | 우대사항 |
+| culture_keywords | 복지·근무형태·문화 |
+| urgency_score, urgency_reason | 채용 시급성 1~5점과 이유 |
+
+## 주의
+
+- jobkorea는 스킬 관련 열(`final_techs`, `hard_skills`, `preferences` 등)의 약 60%가 비어 있음
+- saramin에는 영업 등 비IT 공고도 일부 섞여 있음
+- 서비스디자인 직무(UX/UI, 기획, PM)는 수백 건 수준으로 적음

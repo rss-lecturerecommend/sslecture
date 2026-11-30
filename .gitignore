@@ -13,3 +13,6 @@ crawler/clean/
 ~$*
 .DS_Store
 Thumbs.db
+
+# 채용공고 원본(중복 포함, 289MB) - data/build_recruit_dataset.py로 다시 만들 수 있음
+data/korean_it_recruit.parquet

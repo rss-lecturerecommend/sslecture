@@ -16,6 +16,7 @@ crawler/     데이터 수집·정리 코드
   build_clean_db.py    정규화 DB와 추천용 표(course_features.csv) 생성
   sync_web_data.py     만든 데이터를 docs/data로 복사
   data/                직접 정리한 기준표(학과, 트랙, 직무, 졸업요건 등)
+data/        채용공고 데이터셋 (data/README.md 참고)
 ```
 
 ## 추천 흐름

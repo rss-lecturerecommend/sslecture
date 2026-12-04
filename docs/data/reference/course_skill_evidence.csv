@@ -1,0 +1,263 @@
+﻿source,id,name,skill_id,skill_name,evidence
+교내,LB001500,네트워크 보안,S181,TCP/IP,"TCP/IP 트래픽, 네트워크 패킷 모니터링"
+교내,LB001500,네트워크 보안,S223,방화벽,네트워크 해킹과 보안: 방화벽과 터널링
+교내,LB002500,보안성평가방법론,S133,OWASP Top 10,OWASP 기반 보안성 평가
+교내,LB002500,보안성평가방법론,S083,ISMS-P,"국내 보안인증 제도 – ISMS, ISMS-P"
+교내,LB002900,데이터베이스보안,S177,SQL,Structured Query Language (SQL) / SQL Practice
+교내,LB003900,컴퓨터 네트워크,S181,TCP/IP,인터넷 계층과 IP 프로토콜 / 전송 계층과 응용 계층
+교내,LB004700,데이터베이스,S177,SQL,데이터베이스 정의와 연산을 위한 언어인 SQL을 배운다
+교내,LB004700,데이터베이스,S120,MySQL,"MySQL의 사용법을 배우고, SQL 응용...실습한다"
+교내,LC004100,고급자바프로그래밍,S088,Java,"고급자바프로그래밍 (Java I/O, Java GUI)"
+교내,LC006200,데이터베이스,S177,SQL,데이터베이스 정의와 연산을 위한 언어인 SQL을 배운다
+교내,LC006200,데이터베이스,S120,MySQL,"MySQL의 사용법을 배우고, SQL 응용...실습한다"
+교내,LC006600,고급C++프로그래밍,S026,C++,고급C++프로그래밍
+교내,LH000800,마이크로컨트롤러응용실습,S105,MCU,ATmega2560 microcontroller를 학습한다
+교내,LH000800,마이크로컨트롤러응용실습,S188,UART,UART Serial 통신
+교내,LH002000,모빌리티서비스,S154,ROS,ROS Programming Coding Practice
+교내,LH002000,모빌리티서비스,S143,Python,ROS Programming Coding Practice – Part 2 (Python)
+교내,LH002400,생성형AI프로젝트,S097,LangChain,"generative language models, e.g., Langchain"
+교내,LH003200,심층학습프로젝트,S144,PyTorch,pytorch 기반의 딥러닝 알고리즘 구현 방법을 실습
+교내,LA001100,모바일서비스디자인,S059,Figma,"Figma에 대하여 이해하고, 과제와 실습을 통하여 주요 기능을 익힌다"
+교내,LA002100,VR 콘텐츠디자인,S192,Unity,"VR/AR 콘텐츠 프로젝트 1 (Unity, Vuforia)"
+교내,LA004500,모바일프로그래밍 기초,S088,Java,4주: Java 프로그래밍 기초
+교내,LA004500,모바일프로그래밍 기초,S179,Swift,5주: Swift 프로그래밍 기초
+교내,LA004500,모바일프로그래밍 기초,S009,Android,Android와 iOS 환경에서 어플리케이션을 개발
+교내,LA004500,모바일프로그래밍 기초,S077,iOS,Android와 iOS 환경에서 어플리케이션을 개발
+교내,LB001200,기업정보보안관리체계,S083,ISMS-P,정보보호 관리체계 수립 및 운영 / 기업 보호대책 요구사항
+교내,LB004000,사이버 보안관제,S100,Linux,3주: 리눅스 시스템
+교내,LB004000,사이버 보안관제,S223,방화벽,4주: 방화벽 실습 I
+교내,LB004000,사이버 보안관제,S079,IPS,네트워크 침입/탐지 시스템
+교내,LB004000,사이버 보안관제,S201,WAF,호스트 기반 침입/탐지 시스템과 웹 방화벽
+교내,LB005300,자바프로그래밍,S088,Java,자바프로그래밍
+교내,LC002200,프로젝트설계,S026,C++,"프로그래밍 언어로는 C++, Java를 기본으로"
+교내,LC002200,프로젝트설계,S088,Java,"프로그래밍 언어로는 C++, Java를 기본으로"
+교내,LC005100,클라우드컴퓨팅,S095,Kubernetes,쿠버네티스 실습 - 매니페스트와 파드
+교내,LC005500,인공지능응용,S144,PyTorch,파이토치 기반 신경망 구현
+교내,LH000500,자료구조실습,S026,C++,C++을 사용하여 트리와 그래프 자료 구조를 표현
+교내,LH000900,IoT기본실습,S105,MCU,마이크로컨트롤러보드 활용 실습
+교내,LH000900,IoT기본실습,S075,I2C,"13주: 7-segment, I2C통신"
+교내,LH001300,클라우드컴퓨팅AI,S016,AWS,AWS 를 타겟으로 하여 진행 / AWS 컴퓨팅
+교내,LH001700,IoT시스템설계,S114,MQTT,11주: MQTT 1
+교내,LH002100,메타버스의 이해,S192,Unity,This class also use Unity for the experiment
+교내,LH004100,자바프로그래밍,S088,Java,자바프로그래밍
+교내,LZ000100,C++프로그래밍,S026,C++,C++프로그래밍
+교내,SA046200,파이썬 프로그래밍,S143,Python,파이썬 언어를 활용하여 프로그래밍적 사고
+교내,LA001200,UX 프로토타이핑,S089,JavaScript,P5.js는 ... Javascript 기반의 프로그래밍 언어
+교내,LA001200,UX 프로토타이핑,S317,ChatGPT,LLM 서비스 (ChatGPT 또는 Gemini) 의 기능(API)을 ... 적용
+교내,LA004600,디지털컨텐츠,S134,Photoshop,Adobe Photoshop - 이미지 보정하기
+교내,LA004600,디지털컨텐츠,S076,Illustrator,Adobe Illustrator - 툴 익히기
+교내,LA004600,디지털컨텐츠,S059,Figma,"피그마 기초 1: 인터페이스, 프레임, 기본 도형과 레이아웃"
+교내,LB001300,개인정보보호관리체계,S083,ISMS-P,개인정보보호관리체계 인증 등 주요 제도
+교내,LB001700,시스템 보안,S205,Windows,윈도우 시스템 계정과 권한 실습
+교내,LB001700,시스템 보안,S100,Linux,리눅스 시스템 계정과 권한 실습
+교내,LB004900,C++프로그래밍,S026,C++,C++프로그래밍
+교내,LB004900,C++프로그래밍,S024,C,C/C++ 기초 (1)
+교내,LC000900,컴퓨터시스템관리,S100,Linux,"리눅스 설치 방법, 리눅스의 기본 명령어 사용법"
+교내,LC000900,컴퓨터시스템관리,S166,Shell,13. 셀 스크립트
+교내,LC002300,서버시스템구축실습,S089,JavaScript,자바스크립트 기초
+교내,LC002300,서버시스템구축실습,S126,Node.js,Node.js 기초
+교내,LC002300,서버시스템구축실습,S120,MySQL,"Node.js, MySQL을 활용하여 ... 웹 서비스의 개발"
+교내,LC002300,서버시스템구축실습,S113,MongoDB,"NodeJS, Mongo DB 등의 서버 구현 기술들을 활용하여 구축"
+교내,LC005200,파이썬 활용,S143,Python,파이썬 활용
+교내,LC005200,파이썬 활용,S498,Pandas,판다스로 데이터분석1 / 넘파이로 수치데이터 처리
+교내,LC005600,C++프로그래밍,S026,C++,C++프로그래밍
+교내,LC005600,C++프로그래밍,S024,C,C/C++ 언어를 중심으로 ... 기본적인 문법을 설명
+교내,LC006000,자료구조,S026,C++,자료구조 ... 처리방법들을 C/C++을 사용하여 학습
+교내,LC006000,자료구조,S024,C,자료구조 ... 처리방법들을 C/C++을 사용하여 학습
+교내,LD046900,빅데이터분석,S143,Python,data analysis using Python library
+교내,LD046900,빅데이터분석,S498,Pandas,"numpy, pandas, matplotlib"
+교내,LD046900,빅데이터분석,S173,Spark,Spark (1)
+교내,LD046900,빅데이터분석,S053,Elasticsearch,Elastic Search (1)
+교내,LH000200,고급파이썬프로그래밍,S143,Python,고급파이썬프로그래밍
+교내,LH000200,고급파이썬프로그래밍,S498,Pandas,판다스 (Pandas) (1) - Series와 DataFrame
+교내,LH001000,AI서비스설계,S143,Python,Getting Started with AI in Python
+교내,LH002600,지능형 게임,S192,Unity,유니티(Unity) 게임엔진을 사용하여 게임 환경을 구축
+교내,LH003800,자료구조,S026,C++,C++과 파이썬을 포함해 ... 수업을 진행
+교내,LH003800,자료구조,S143,Python,C++과 파이썬을 포함해 ... 수업을 진행
+교내,LH004200,고급C++프로그래밍,S026,C++,고급C++프로그래밍
+교내,LA001400,정보설계와 시각화,S059,Figma,피그마 소프트웨어 툴을 학습하고
+교내,LA001900,미디어스토리텔링 프로덕션,S141,Premiere Pro,(실습) Adobe Premiere Pro ; 타임라인 이해하기
+교내,LA001900,미디어스토리텔링 프로덕션,S458,Midjourney,"AI를 활용, 실습 [Midjourney 사용]"
+교내,LA002300,빅데이터분석,S143,Python,"Using Python, students will learn how to collect data"
+교내,LA002300,빅데이터분석,S498,Pandas,Introduction of Pandas
+교내,LA004700,웹프로그래밍기초,S074,HTML,HTML5 태그 기본1
+교내,LA004700,웹프로그래밍기초,S042,CSS,CSS3 선택자 기본1
+교내,LB002400,정보보호컨설팅기법,S083,ISMS-P,정보보호관리체계 인증 획득을 위한 컨설팅 방법론
+교내,LB005000,웹프로그래밍기초,S074,HTML,ch3. HTML5 기본 태그 (1)
+교내,LB005000,웹프로그래밍기초,S042,CSS,ch5. CSS3 기초: 선택자와 단위 (1)
+교내,LB005000,웹프로그래밍기초,S089,JavaScript,ch9. 자바스크립트 기본 문법 (1)
+교내,LC001900,시스템프로그래밍,S024,C,C 언어로 작성하는 코딩 과제가 나가므로
+교내,LC001900,시스템프로그래밍,S100,Linux,리눅스 상에서 C 프로그램을 작성하여 컴파일
+교내,LC001900,시스템프로그래밍,S607,Unix,UNIX에서 제공되는 각종 system call에 대하여 알아본다
+교내,LC002500,모바일프로그래밍,S009,Android,안드로이드 플랫폼 기반의 애플리케이션 개발 방법
+교내,LC004400,오픈소스소프트웨어,S066,Git,Git을 활용한 소스코드 관리
+교내,LC004400,오픈소스소프트웨어,S051,Docker,도커 실습
+교내,LC004400,오픈소스소프트웨어,S425,Jenkins,Jenkins를 활용한 PR 기반 구축
+교내,LC004400,오픈소스소프트웨어,S095,Kubernetes,Kubernetes를 활용한 애플리케이션 배포
+교내,LC004800,소프트웨어디자인패턴,S088,Java,Java 예제 코드를 통해 심화 학습한다
+교내,LC005700,웹프로그래밍기초,S074,HTML,HTML5 기본 태그 (1)
+교내,LC005700,웹프로그래밍기초,S042,CSS,CSS3 기초: 선택자와 단위 (1)
+교내,LC005700,웹프로그래밍기초,S089,JavaScript,자바스크립트 기본 문법 (1)
+교내,LC006100,컴퓨터 네트워크,S181,TCP/IP,TCP와 UDP의 특성을 비교하고
+교내,LC006100,컴퓨터 네트워크,S413,HTTP,"HTTP, DNS 등 주요 응용계층 프로토콜의 기본 동작 원리"
+교내,LC006100,컴퓨터 네트워크,S351,DNS,DNS의 구조와 이름 해석 과정
+교내,LC006500,자바프로그래밍,S088,Java,자바프로그래밍
+교내,LD047100,자연어처리,S414,Hugging Face,fine-tuning pre-trained models using the open-source Huggingface library
+교내,LH000300,모바일프로그래밍,S009,Android,안드로이드프로그래밍을 위한 SDK의 활용방법
+교내,LH000300,모바일프로그래밍,S094,Kotlin,안드로이드를 위한 Kotlin 문법
+교내,LH001100,컴퓨터그래픽스,S131,OpenGL,OpenGL 그래픽 라이브러리를 사용하여 관련 실습
+교내,LH001500,심층학습,S182,TensorFlow,케라스를 사용하여 기본 신경망 구현 실습
+교내,LH001900,고급IoT시스템설계,S100,Linux,리눅스 기초
+교내,LH001900,고급IoT시스템설계,S075,I2C,"Raspberry Pi 활용 실습 4-가상환경,I2C,OLED"
+교내,LH001900,고급IoT시스템설계,S130,OpenCV,"Raspberry Pi 활용 실습 5-OpenCV,음성인식"
+교내,LH001900,고급IoT시스템설계,S114,MQTT,MQTT
+교내,LH002300,자율이동체 시스템,S099,LiDAR,"AI related to LiDAR, radar, GPS data"
+교내,LH002700,병렬컴퓨팅,S043,CUDA,CUDA 를 이해하고 이를 이용한 GPU 프로그래밍
+교내,LH003100,빅데이터 엔지니어링,S173,Spark,"Hadoop MapReduce, Apache Sparks 등"
+교내,LH003500,C++프로그래밍,S026,C++,C++프로그래밍
+교내,LH003900,데이터베이스,S177,SQL,데이터베이스 정의와 연산을 위한 언어인 SQL을 배운다
+교내,LH003900,데이터베이스,S120,MySQL,"SQL 기초 - MySQL 설치, SELECT"
+교내,SA045900,미적분과 벡터해석 기초,S143,Python,Jupyter notebook으로 하는 파이썬 코딩 실습
+K-MOOC,21489,R을 따라가며 배우는 데이터 과학의 기초,S146,R,R을 따라가며 배우는 데이터 과학의 기초
+K-MOOC,20004,AI 기반의 디자인 콘텐츠 제작,S458,Midjourney,Midjourney와 같은 생성형 AI 툴을 활용하여
+K-MOOC,20004,AI 기반의 디자인 콘텐츠 제작,S059,Figma,피그마(Figma)를 활용한 랜딩페이지 및 앱 디자인
+K-MOOC,20188,AI 시대의 회계: ChatGPT를 활용한 스마트 재무분석,S317,ChatGPT,ChatGPT를 활용한 스마트 재무분석
+K-MOOC,21134,R 기반의 데이터분석과 시각화,S146,R,R 기반의 데이터분석과 시각화
+K-MOOC,19434,기초대화처리,S317,ChatGPT,ChatGPT를 활용한 대화 처리 시스템 개발
+K-MOOC,20003,데이터 분석 기반의 브랜드 전략 수립,S317,ChatGPT,생성형 AI 도구(ChatGPT 등) 활용
+K-MOOC,19895,머신러닝 빅데이터 분석,S498,Pandas,Numpy/Pandas 활용하기
+K-MOOC,19442,문항반응이론에 대한 이해와 R을 활용한 교육데이터 분석,S146,R,R을 활용한 교육데이터 분석
+K-MOOC,19894,빅데이터를 위한 확률과 통계,S146,R,빅데이터의 개념 및 R 그래프의 기초 개념
+K-MOOC,21116,세상을 바꾸는 빅데이터,S064,GCP,GCP를 이용하여 빅데이터를 구현할 수 있다
+K-MOOC,20948,3차원 인식을 위한 다중시점 기하학과 인공지능,S099,LiDAR,"LiDAR, Radar and Others"
+K-MOOC,20534,(심화)클라우드 인프라 아키텍처 양성과정,S017,Azure,Azure Active Directory 구성
+K-MOOC,20534,(심화)클라우드 인프라 아키텍처 양성과정,S095,Kubernetes,AKS(Azure KubernetesService)
+K-MOOC,20534,(심화)클라우드 인프라 아키텍처 양성과정,S198,VPN,VPN Gateway구성
+K-MOOC,20534,(심화)클라우드 인프라 아키텍처 양성과정,S223,방화벽,Azure Firewall구성
+K-MOOC,19727,AI기반 빅데이터 분석을 통한 지역 재생 정보 활용,S143,Python,파이썬 기초 문법을 배우고
+K-MOOC,19727,AI기반 빅데이터 분석을 통한 지역 재생 정보 활용,S498,Pandas,판다스 기초 및 데이터 프레임 활용법 학습
+K-MOOC,20055,Python 및 Pandas 활용 데이터 분석 기초 과정 ,S143,Python,Python 및 Pandas 활용 데이터 분석 기초 과정
+K-MOOC,20055,Python 및 Pandas 활용 데이터 분석 기초 과정 ,S498,Pandas,Python 및 Pandas 활용 데이터 분석 기초 과정
+K-MOOC,19440,"R과 Python을 이용한, 데이터사이언스 123-B",S146,R,"R과 Python을 이용한, 데이터사이언스"
+K-MOOC,19440,"R과 Python을 이용한, 데이터사이언스 123-B",S143,Python,"R과 Python을 이용한, 데이터사이언스"
+K-MOOC,21591,로봇 및 설비운용프로그램 개발을 위한 PLC제어 프로그램 개발,S502,PLC,PLC제어 프로그램 개발
+K-MOOC,20731,비즈니스 자동화(RPA)와 GeoAI: 지능형 데이터 분석,S143,Python,PyQGIS(파이썬) 자동화 스크립팅
+K-MOOC,21392,수학 없이 이해해 보는 합성곱 신경망,S143,Python,구글 Colab 환경에서 Python언어를사용하여
+K-MOOC,21392,수학 없이 이해해 보는 합성곱 신경망,S182,TensorFlow,Keras Functional API를이용한 인공신경망 코딩
+K-MOOC,20998,인공지능 HRI,S143,Python,Python을 이용한 딥러닝 프로그래밍
+K-MOOC,20998,인공지능 HRI,S182,TensorFlow,TF를 이용한 신경망 프로그래밍
+K-MOOC,20998,인공지능 HRI,S057,Excel,EXCEL을 이용한 인공신경망 구현
+K-MOOC,21423,인공지능을 위한 기계학습 입문,S143,Python,파이썬(Python) 프로그래밍을 통한 기본 데이터 처리
+K-MOOC,21423,인공지능을 위한 기계학습 입문,S498,Pandas,"3. 기계학습 Workflow, Pandas 라이브러리"
+K-MOOC,21423,인공지능을 위한 기계학습 입문,S163,Scikit-Learn,Scikit-Learn 라이브러리
+K-MOOC,20005,디지털 마케팅 자동화 구축 및 성과 분석,S450,Looker Studio,Google Looker Studio를 활용하여 마케팅 KPI를 정의하고
+K-MOOC,20918,의료정보: 표준/보안/인증,S083,ISMS-P,ISMS-P 인증제도
+K-MOOC,20880,"C언어기초 (배열,포인터,문자열,구조체)",S024,C,"C언어기초 (배열,포인터,문자열,구조체)"
+K-MOOC,20260,Swift 프로그래밍,S179,Swift,Swift 프로그래밍
+K-MOOC,20260,Swift 프로그래밍,S077,iOS,Swift와 iOS 개요
+K-MOOC,20962,객체지향프로그래밍(C++기반),S026,C++,객체지향프로그래밍(C++기반)
+K-MOOC,20985,디지털이미징설계,S134,Photoshop,포토샵 리터치
+K-MOOC,21416,소프트웨어적 사유,S143,Python,프로그래밍 언어인 파이썬을 배워서
+K-MOOC,21125,알기쉬운 데이터베이스론,S177,SQL,"테이블 생성, 검색, 조작을 위한 SQL 질의문 작성"
+K-MOOC,21295,창업 의사결정 지원을 위한 파이썬 기초와 활용,S143,Python,창업 의사결정 지원을 위한 파이썬 기초와 활용
+K-MOOC,21112,파이썬 프로그래밍,S143,Python,파이썬 프로그래밍
+K-MOOC,21199,(심화)클라우드 Application Developer 양성과정,S017,Azure,Azure Web Development
+K-MOOC,21199,(심화)클라우드 Application Developer 양성과정,S051,Docker,Docker와Container
+K-MOOC,21199,(심화)클라우드 Application Developer 양성과정,S095,Kubernetes,Kubernetes의이해와 활용
+K-MOOC,21012,AI와 챗GPT의 이해,S317,ChatGPT,AI와 챗GPT의 이해
+K-MOOC,20678,경제데이터 분석 방법과 R,S146,R,R프로그램을 활용해 실제 데이터로 선형 회귀 모형을 추정
+K-MOOC,21167,AI Native 클라우드 앱 개발 기초과정,S318,Claude,Claude Code 등 AI 개발 도구를 활용하여
+K-MOOC,21167,AI Native 클라우드 앱 개발 기초과정,S017,Azure,Azure AI 융합 미니 프로젝트
+K-MOOC,20902,AI라이브러리활용,S182,TensorFlow,Keras 라이브러리를 활용한 다양한 신경망에 대한 학습
+K-MOOC,20058,Python 활용한 생성 모델 기초 과정 ,S143,Python,Python 활용한 생성 모델 기초 과정
+K-MOOC,19896,SQL 정형 데이터 분석,S177,SQL,SQL을 이용하여 업무에서 필요로 하는 데이터 분석 및 추출
+K-MOOC,15195,데이터 분석을 위한 Python 프로그래밍 기초,S143,Python,데이터 분석을 위한 Python 프로그래밍 기초
+K-MOOC,20570,머신러닝,S143,Python,머신러닝을 위한 파이썬 프로그래밍 기법 실습
+K-MOOC,21418,사물인터넷과 4차산업사회,S143,Python,2-2. Blockly와 Python
+K-MOOC,21473,안녕 데이터!,S143,Python,Python 프로그래밍을 도구로 활용하여
+K-MOOC,20562,인공지능 로봇 프로그래밍,S143,Python,카미봇 로봇을 프로그래밍 도구(스크래치 또는 파이썬)를 이용하여
+K-MOOC,20285,인문·사회계열 전공생을 위한 Python 입문,S143,Python,인문·사회계열 전공생을 위한 Python 입문
+K-MOOC,20285,인문·사회계열 전공생을 위한 Python 입문,S498,Pandas,3. csv_pandas_excel
+K-MOOC,21047,보안관제 심화과정,S167,SIEM,소규모 망의 SIEM 환경을 구성 후
+K-MOOC,21046,정보보호 컨설팅 심화과정 ,S083,ISMS-P,ISMS-P 인증 프로젝트에서의 개인정보 흐름표 및 흐름도 작성
+K-MOOC,21121,JAVA프로그래밍,S088,Java,JAVA프로그래밍
+K-MOOC,21350,게임그래픽프로그래밍,S048,DirectX,DirectX 에 대해서 학습한다
+K-MOOC,20729,로케이션 애널리틱스: 데이터 기반 비즈니스 전략 수립,S143,Python,PyQGIS(파이썬) 자동화 스크립팅
+K-MOOC,21182,컴퓨터처럼 생각하기,S143,Python,파이썬 기초부터 시각화하는 과정까지 경험
+K-MOOC,21182,컴퓨터처럼 생각하기,S498,Pandas,numpy 패키지
+K-MOOC,20819,파이썬으로 배우는 데이터구조,S143,Python,Python을 기반으로 자료 표현과 문제 해결 방법을 실습
+K-MOOC,20819,파이썬으로 배우는 데이터구조,S066,Git,"Jupyter-Lab, Git, GitHub 등 주요 개발 환경과 도구를 활용"
+K-MOOC,20626,AWS 활용 클라우드 네트워크 보안,S016,AWS,AWS 기반 클라우드 시스템 및 네트워크 설계
+K-MOOC,20625,웹 해킹 및 네트워크 모의침투,S100,Linux,Kali Linux 모의침투 환경을 구축하는 방안을 분석·실습
+K-MOOC,20625,웹 해킹 및 네트워크 모의침투,S016,AWS,AWS(Amazon Web Services) 환경을 구축
+K-MOOC,20625,웹 해킹 및 네트워크 모의침투,S223,방화벽,Network ACL 중심의 방화벽 규칙 적용
+K-MOOC,20923,(심화)클라우드 보안 엔지니어 양성과정,S223,방화벽,"클라우드 방화벽 서비스, 실습"
+K-MOOC,20923,(심화)클라우드 보안 엔지니어 양성과정,S079,IPS,침입감지시스템 (IDS) 등 보안 구조를 설계
+K-MOOC,20595,3D콘텐츠 제작기초(메타버스 공간 제작),S022,Blender,Blender를 활용하여 3D 공간 디자인 제작
+K-MOOC,21469,SQL을 활용한 한방 마케팅 데이터 분석,S177,SQL,SQL을 활용한 한방 마케팅 데이터 분석
+K-MOOC,21469,SQL을 활용한 한방 마케팅 데이터 분석,S143,Python,"SQL과 Python으로 사상체질, 처방 등 한의학 특화 데이터를 추출"
+K-MOOC,20522,교육데이터 분석,S146,R,R 실습을 통해서 직접 연습해봅니다
+K-MOOC,20110,딥러닝기초,S182,TensorFlow,텐서플로우를 이용하여 배운 것을 직접 구현
+K-MOOC,20141,유니티로 배우는 로봇 디지털 트윈,S192,Unity,유니티로 배우는 로봇 디지털 트윈
+K-MOOC,20396,투자론(AI 응용),S146,R,R과 엑셀을 이용하여 실제로 자료를 분석
+K-MOOC,20396,투자론(AI 응용),S057,Excel,R과 엑셀을 이용하여 실제로 자료를 분석
+K-MOOC,20526,AI 기반 헬스케어 데이터 리터러시의 이해,S143,Python,파이썬을 활용한 데이터 처리 및 시각화
+K-MOOC,20056,Python을 사용한 NLP 기초과정 ,S143,Python,Python을 사용한 NLP 기초과정
+K-MOOC,18102,멀티클라우드 기반 데이터 분석 기초 과정,S143,Python,Python 기반 데이터 처리 환경
+K-MOOC,18102,멀티클라우드 기반 데이터 분석 기초 과정,S498,Pandas,"pandas, Matplotlib을 활용한 데이터 처리·시각화"
+K-MOOC,18102,멀티클라우드 기반 데이터 분석 기초 과정,S137,PostgreSQL,PostgreSQL과 SQL 기반 데이터 조회·분석
+K-MOOC,18102,멀티클라우드 기반 데이터 분석 기초 과정,S177,SQL,PostgreSQL과 SQL 기반 데이터 조회·분석
+K-MOOC,21278,인공지능과문제해결,S143,Python,코랩을 이용하여 파이썬 프로그래밍 환경
+K-MOOC,20679,통계학을 통해 바라본 인공지능의 이해 ~Python을 활용한 데이터 분석~,S143,Python,Python을 활용한 데이터 분석
+K-MOOC,21088,AID+ 디지털 콘텐츠 프로 : 실무 개발,S194,Unreal Engine,게임 기획안을 언리얼 엔진으로 구현
+K-MOOC,17967,정보보호컨설팅 기초과정,S083,ISMS-P,"관련 법제도, 인증체계(ISMS)등의 이론"
+K-MOOC,21470,Python을 활용한 한방 산업 데이터 시각화 및 분석,S143,Python,Python을 활용한 한방 산업 데이터 시각화 및 분석
+K-MOOC,21470,Python을 활용한 한방 산업 데이터 시각화 및 분석,S498,Pandas,"Pandas, Matplotlib 등 핵심 라이브러리를 사용해"
+K-MOOC,20038,게임이론,S143,Python,Netlogo와 Python 프로그래밍 언어를 활용하여
+K-MOOC,21104,기초C프로그래밍언어,S024,C,기초C프로그래밍언어
+K-MOOC,18100,멀티클라우드 솔루션 아키텍트 입문 기초 과정,S016,AWS,AWS와 NAVER Cloud를 중심으로
+K-MOOC,18100,멀티클라우드 솔루션 아키텍트 입문 기초 과정,S121,NCP,"주요 클라우드 플랫폼(NCP, AWS)의 구성"
+K-MOOC,21189,코딩과 스토리텔링,S143,Python,스토리텔링 기반 Python 프로그래밍 언어 교육
+K-MOOC,20832,프로그래밍기초,S143,Python,Python 코드를 작성하고 디버깅하는 실습
+K-MOOC,21305,3차원 그래픽스 입문,S192,Unity,텍스처 적용 및 광원효과(유니티)
+K-MOOC,20576,[A.I. SERIES] R을 활용한 통계학개론,S146,R,R을 활용한 통계학개론
+K-MOOC,21131,기계학습,S143,Python,"머신러닝을 위한 기초지식 (파이썬, 구글 코랩"
+K-MOOC,21131,기계학습,S182,TensorFlow,"딥러닝 소개, keras로 구현"
+K-MOOC,21131,기계학습,S498,Pandas,넘파이를 이용한 대규모 배열 계산
+K-MOOC,19993,데이터 과학의 EDA와 시각화,S143,Python,python환경에서 데이터를 다루고
+K-MOOC,19892,빅데이터 프레임워크,S051,Docker,도커 기반의 실습 환경 만들기
+K-MOOC,19892,빅데이터 프레임워크,S100,Linux,분산 시스템과 리눅스 운영 체제
+K-MOOC,19892,빅데이터 프레임워크,S173,Spark,Spark 실습
+K-MOOC,19892,빅데이터 프레임워크,S093,Kafka,Kafka를 활용한 실시간 데이터 처리 실습
+K-MOOC,18103,생성형 AI API 활용 입문 기초 과정,S153,REST API,REST API 기반 AI 서비스 호출 방식과 인증 구조
+K-MOOC,18103,생성형 AI API 활용 입문 기초 과정,S121,NCP,"네이버클라우드의 생성형 AI 서비스(CLOVA Dubbing, CLOVA Voice 등)"
+K-MOOC,21471,한의학 특화 데이터 분석 및 임상 의사결정 시스템 응용,S177,SQL,SQL과 Python으로 분석 및 시각화
+K-MOOC,21471,한의학 특화 데이터 분석 및 임상 의사결정 시스템 응용,S143,Python,SQL과 Python으로 분석 및 시각화
+K-MOOC,21120,AI 알고리즘,S143,Python,선형계획모형의 파이썬 프로그래밍
+K-MOOC,20057,Python 및 Open CV를 활용한 컴퓨터 비전 기초 과정,S143,Python,Python 및 Open CV를 활용한 컴퓨터 비전 기초 과정
+K-MOOC,20057,Python 및 Open CV를 활용한 컴퓨터 비전 기초 과정,S130,OpenCV,OpenCV와 Python을 활용하여
+K-MOOC,19439,"R과 Python을 이용한, 데이터사이언스 123-A",S146,R,"R과 Python을 이용한, 데이터사이언스"
+K-MOOC,19439,"R과 Python을 이용한, 데이터사이언스 123-A",S143,Python,"R과 Python을 이용한, 데이터사이언스"
+K-MOOC,20139,딥러닝심화: CNN부터 GAN까지,S182,TensorFlow,텐서플로우와 케라스를 사용하여 실제로 구현
+K-MOOC,20007,비전공자를 위한 AI 딥러닝(Deep Learning),S143,Python,파이썬(Python)을 이용하여 코딩 실습
+K-MOOC,20007,비전공자를 위한 AI 딥러닝(Deep Learning),S182,TensorFlow,신경망과 텐서플로
+K-MOOC,20007,비전공자를 위한 AI 딥러닝(Deep Learning),S498,Pandas,넘파이와 텐서
+K-MOOC,21017,소프트웨어와 창의적사고,S143,Python,파이썬 코딩 소개 / 파이썬 코딩의 GUI
+K-MOOC,20663,인공신경망을 이용한 안전한 비행,S143,Python,Python의 기초 - 프로그래밍 언어
+K-MOOC,20663,인공신경망을 이용한 안전한 비행,S498,Pandas,Pandas - Data 살펴보기
+K-MOOC,20663,인공신경망을 이용한 안전한 비행,S144,PyTorch,PyTorch - AI Programming
+K-MOOC,20362,인공지능을 수학으로 이해하고 파이썬으로 느껴보자,S143,Python,인공지능을 수학으로 이해하고 파이썬으로 느껴보자
+K-MOOC,21422,파이썬과 데이터마이닝,S143,Python,파이썬과 데이터마이닝
+K-MOOC,20569,제로트러스트 기술의 이해,S198,VPN,VPN 동작원리와 이해 / OpenVPN 설치 및 실험
+K-MOOC,21107,C 프로그래밍 개론,S024,C,C 프로그래밍 개론
+K-MOOC,20521,R 프로그래밍의 기초,S146,R,R 프로그래밍의 기초
+K-MOOC,20037,게임이론을 위한 수학,S143,Python,Netlogo와 Python 프로그래밍 언어를 활용하여
+K-MOOC,20857,누구나 할 수 있는 SW 기초 개발자 코스,S074,HTML,HTML TAG 연습
+K-MOOC,20857,누구나 할 수 있는 SW 기초 개발자 코스,S042,CSS,CSS3 연습
+K-MOOC,20857,누구나 할 수 있는 SW 기초 개발자 코스,S143,Python,파이썬 실습 (숫자게임만들기)
+K-MOOC,20857,누구나 할 수 있는 SW 기초 개발자 코스,S177,SQL,트랜잭션 / SQL
+K-MOOC,19642,소프트웨어 정의 자동차 이해하기,S295,AUTOSAR,AUTOSAR Classic / AUTOSAR Adaptive
+K-MOOC,19642,소프트웨어 정의 자동차 이해하기,S015,ARM,Software Defined Vehicle - ARM
+K-MOOC,19642,소프트웨어 정의 자동차 이해하기,S105,MCU,MCU&AP in vehicles
+K-MOOC,20559,일상에서 찾아보는 자료구조의 원리,S143,Python,파이썬 프로그래밍으로 문제를 해결하는 능력
+K-MOOC,20884,텍스트처리,S143,Python,파이썬이 제공하는 기본 라이브러리 및 외부 라이브러리의 사용법

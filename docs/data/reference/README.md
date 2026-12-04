@@ -30,6 +30,10 @@ LLM이 공고 한 건씩 읽어 뽑은 역량 목록입니다. `pid`는 Hugging 
 
 교내(`source` = 교내, `id` = course_code)와 K-MOOC(`source` = K-MOOC, `id` = course_id) 강좌의 역량 태그마다 강좌 안에서의 순서(`rank`, 1이 가장 중심), 판단 근거(`basis`: syllabus / description / intro / name_only), 강좌 텍스트에서 가져온 근거 문장(`evidence`)입니다.
 
+## `course_skill_evidence.csv` — 강좌 스킬 태그 근거
+
+교내·K-MOOC 강좌의 스킬 태그마다 강좌 텍스트(또는 과목명)에서 가져온 근거 문장(`evidence`)입니다.
+
 ## `compare_old_new.csv` — 이전 역량 순위와 비교
 
 직무별로 읽은 공고 수, 남은 역량 수, 새 상위 6개(`new_top`)와 이전 상위 6개(`old_top`), 이전 상위 10개와 겹치는 수(`overlap_top10`)입니다.

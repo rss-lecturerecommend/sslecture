@@ -857,7 +857,7 @@ function pageSem(plan, i){
   </section>
   <section class="card">
     <div class="section-h"><h2>교내 강좌</h2><span class="hint">${esc(deptName(S.dept))} 교육과정에서 ${sm.sem}학기 개설 과목</span></div>
-    <p class="lede">점수가 높은 순이에요. 이번 학기에 듣지 않을 과목은 빼 두면 수강 계획에서도 빠져요. 교수와 시간은 그 학기 수강편람이 나오기 전까지 최근 같은 학기 개설 기록을 보여 줘요.</p>
+    <p class="lede">점수가 높은 순이에요. 이번 학기에 듣지 않을 과목은 빼 두면 수강 계획에서도 빠져요.</p>
     ${sm.picks.length ? sm.picks.map(x => {
       const off = S.excluded.includes(x.c.c);
       const hit = j.k.filter(k => x.c.k.includes(k));
@@ -866,7 +866,6 @@ function pageSem(plan, i){
         <div><div class="nm">${esc(x.c.n)}</div>
           <div class="meta">${x.c.c}, ${x.c.cr || "-"}학점, ${x.c.g ? x.c.g + "학년 " : ""}${esc(x.c.t || "")}</div>
           ${x.track ? `<span class="tag">${x.track.map(t => esc(D.tracks[t].n)).join(", ")} 남은 과목</span>` : ""}${x.c.other ? `<span class="tag amber">${esc(x.c.mj && x.c.mj !== x.c.od ? x.c.mj : x.c.od)} 개설(전공 인정 여부 확인)</span>` : ""}
-          ${offerHtml(x.c, sm.year, sm.sem)}
           <div class="why">${hit.map(k => `<span class="tag">${esc(compName(k))}</span>`).join("")} 보완 ${Math.round(x.r * 100)}%, 적합도 ${Math.round(x.f * 100)}%</div>
           ${x.skills?.length ? `<div class="why" style="margin-top:4px">직무에서 요구하는 스킬: ${x.skills.map(s => `<span class="tag plain">${esc(s)}</span>`).join("")}</div>` : ""}
           ${x.c.d ? `<p class="desc">${esc(x.c.d)}</p>` : ""}

@@ -15,3 +15,8 @@ crawler/clean/
 Thumbs.db
 out/
 debug.html
+
+# 수업계획서 원본 PDF 폴더(꼬리말에 내려받은 사람 학번 포함), CSV 백업
+crawler/data/융보공 2026-*/
+crawler/data/서디공 2026-*/
+crawler/data/syllabus_courses_backup.csv

@@ -18,26 +18,6 @@
 | `used_from_fulltext` | 쓴 공고 중 본문 검색으로 찾은 공고 수 |
 | `note` | 20건 미만, 본문 검색 의존, 10건 미만(참고용) 등 |
 
-## `job_competency_evidence.csv` — 직무별 역량 근거
-
-`matching/dept_job_competency_skill.csv`의 직무-역량마다 읽은 공고 수(`n_read`), 그 역량이 나온 공고 비율(`share`), 필수 요건으로 나온 비율(`required_share`), 출처(`공고 판독` / `전공기초 규칙`), 공고 원문 발췌(`evidence`, 최대 3개)입니다.
-
-## `posting_reading_raw.csv` — 공고별 판독 원자료
-
-LLM이 공고 한 건씩 읽어 뽑은 역량 목록입니다. `pid`는 Hugging Face 데이터셋(중복 제거본)의 행 번호, `code`는 역량 코드(사전에 없으면 `NEW`와 `new_name`), `kind`는 필수/우대, `evidence`는 원문 발췌, `skills`는 그 역량과 함께 적힌 스킬입니다. 신규 이름은 병합 후 `matching/competencies.csv`의 신규 코드로 묶었습니다.
-
-## `course_competency_evidence.csv` — 강좌 역량 태그 근거
-
-교내(`source` = 교내, `id` = course_code)와 K-MOOC(`source` = K-MOOC, `id` = course_id) 강좌의 역량 태그마다 강좌 안에서의 순서(`rank`, 1이 가장 중심), 판단 근거(`basis`: syllabus / description / intro / name_only), 강좌 텍스트에서 가져온 근거 문장(`evidence`)입니다.
-
-## `course_skill_evidence.csv` — 강좌 스킬 태그 근거
-
-교내·K-MOOC 강좌의 스킬 태그마다 강좌 텍스트(또는 과목명)에서 가져온 근거 문장(`evidence`)입니다.
-
-## `compare_old_new.csv` — 이전 역량 순위와 비교
-
-직무별로 읽은 공고 수, 남은 역량 수, 새 상위 6개(`new_top`)와 이전 상위 6개(`old_top`), 이전 상위 10개와 겹치는 수(`overlap_top10`)입니다.
-
 ## 주의
 
 `postings_used`가 10건 미만인 직무(트렌드 분석가, 악성코드 분석, 빅데이터 서비스 디자이너, 인터랙션 디자이너)는 역량 순위를 참고용으로만 봐야 합니다.

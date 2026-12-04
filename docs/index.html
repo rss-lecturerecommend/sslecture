@@ -380,7 +380,7 @@ async function loadData(){
     return [id, {n: rows[0].job_name, d: info.description || "", f: info.field || "", ex: info.examples || "",
       dp: [...dp], tr: links.map(r => r.track_id),
       k,                                                    // 직무의 모든 역량(순위순, 전공기초 Z 포함)
-      show: k.filter(c => !c.startsWith("Z")).slice(0, 6),  // 자기평가에 보여 줄 핵심 역량
+      show: k.filter(c => !c.startsWith("Z")).slice(0, SELF_TOP),  // 자기평가에 보여 줄 핵심 역량(상위 순위)
       rank, w: Object.fromEntries(k.map(c => [c, Math.max(0.1, 1 - (rank[c] - 1) * 0.07)])),   // 1순위 1.0 … 14순위 0.09
       sk, allSk: new Set(Object.keys(skCount)),
       skills: Object.keys(skCount).sort((a, b) => skCount[b] - skCount[a])}];
@@ -401,6 +401,7 @@ async function loadData(){
   };
   COURSE = Object.fromEntries(D.courses.map(c => [c.c, c]));
 }
+const SELF_TOP = 4;        // 자기평가에 보여 줄 직무 핵심 역량 개수 (직무마다 역량 수가 달라도 상위 4개로 통일)
 const TRACK_BONUS = 0.3;   // 진행 중인 트랙(희망 직무와 연결된 트랙)의 남은 과목에 더하는 점수
 const TRACK_BONUS_OTHER = 0.1;   // 직무와 연결되지 않은 트랙의 남은 과목 (직무 역량과 관련 있을 때만)
 const SKILL_BONUS = 0.5;   // 강좌가 그 역량의 직무 스킬까지 배우면 역량 가중치의 50% 추가

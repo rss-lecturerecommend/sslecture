@@ -140,7 +140,14 @@ const store = {
 /* 같은 추천 결과인지 판별하는 키(직무 + 추천 강좌 목록) */
 const snapKey = s => s ? [s.dept, s.adm, s.job, s.items.map(x => x.kind + x.code + x.term).join(",")].join("|") : "";
 
+const EVAL_TOP_N = 5;   // 추천 점수 상위 몇 개 강좌만 평가할지
 const SNAP = store.get(SNAP_KEY);
+/* 추천 점수 상위 N개만 평가 (점수가 같으면 원래 순서). 화면에는 학기 순서 그대로 보여 줌 */
+if (SNAP?.items?.length){
+  SNAP.totalItems = SNAP.items.length;
+  const top = new Set(SNAP.items.map((x, i) => [x, i]).sort((a, b) => (b[0].score - a[0].score) || (a[1] - b[1])).slice(0, EVAL_TOP_N).map(([x]) => x));
+  SNAP.items = SNAP.items.filter(x => top.has(x));
+}
 const KEY = snapKey(SNAP);
 let A = (() => { const d = store.get(DRAFT_KEY); return d && d.key === KEY ? d : {key: KEY, items: {}, overall: {}, text: {}}; })();
 let showMissing = false, sending = false;
@@ -196,13 +203,13 @@ function render(){
   <section class="hero">
     <p class="kicker">SSLecture 사용자 평가</p>
     <h1>추천받은 강좌를 평가해 주세요</h1>
-    <p>강좌마다 추천이 적절했는지 별점을 매기고, 마지막에 전체 평가와 의견을 남겨 주세요. 5분 정도 걸려요. 이름 등 개인정보는 받지 않아요.</p>
+    <p>강좌마다 추천이 적절했는지 별점을 매기고, 마지막에 전체 평가와 의견을 남겨 주세요. 3분 정도 걸려요. 이름 등 개인정보는 받지 않아요.</p>
     <div class="profile"><span>${esc(SNAP.dept)}</span><span>${esc(SNAP.adm)}학번</span><span>${esc(SNAP.gradeSem)}</span><span>희망 직무: ${esc(SNAP.job)}</span></div>
   </section>
   ${EVAL_WEBHOOK_URL ? "" : `<div class="notice">관리자 안내: 아직 구글 시트 주소(EVAL_WEBHOOK_URL)가 설정되지 않아 제출이 저장되지 않아요.</div>`}
   <section class="card">
     <h2>1. 추천 강좌 평가</h2>
-    <p class="lede">추천 강좌 ${SNAP.items.length}개(교내 ${SNAP.items.filter(x => x.kind === "교내").length}, K-MOOC ${SNAP.items.filter(x => x.kind === "K-MOOC").length})예요. 3점 이하를 주면 이유를 고를 수 있어요.</p>
+    <p class="lede">추천받은 강좌 ${SNAP.totalItems}개 중 추천 점수가 가장 높은 ${SNAP.items.length}개(교내 ${SNAP.items.filter(x => x.kind === "교내").length}, K-MOOC ${SNAP.items.filter(x => x.kind === "K-MOOC").length})만 평가해요. 3점 이하를 주면 이유를 고를 수 있어요.</p>
     ${terms.map(t => { const list = SNAP.items.filter(x => x.term === t);
       return `<div class="term-h"><b>${esc(t.replace("-", "년 "))}학기</b><span class="hint">${list[0].grade}학년 · ${list.length}개</span></div>
         ${list.map(x => itemHtml(x, n++)).join("")}`; }).join("")}
@@ -308,7 +315,7 @@ async function submit(){
     sheet: "응답", response_id: rid, submitted_at: now, recommended_at: SNAP.createdAt,
     dept: SNAP.dept, adm: SNAP.adm, grade_sem: SNAP.gradeSem, job: SNAP.job, self_eval: SNAP.selfEval,
     taken_count: SNAP.takenCount, taken_credits: SNAP.takenCredits,
-    item_count: SNAP.items.length, star_avg: avg(stars), star_avg_school: avg(byKind("교내")), star_avg_kmooc: avg(byKind("K-MOOC")),
+    item_count: SNAP.items.length, rec_total: SNAP.totalItems, star_avg: avg(stars), star_avg_school: avg(byKind("교내")), star_avg_kmooc: avg(byKind("K-MOOC")),
     ...Object.fromEntries(OVERALL.map(o => ["q_" + o.id, A.overall[o.id]])),
     good: (A.text.good || "").trim(), bad: (A.text.bad || "").trim(), suggest: (A.text.suggest || "").trim(),
   };

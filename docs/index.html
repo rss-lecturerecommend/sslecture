@@ -621,10 +621,12 @@ function logRecommendation(){
     return `${sm.year}-${sm.sem}(${sm.grade}학년): ${on.map(x => x.c.n).join("/") || "-"} (${on.reduce((a, x) => a + (x.c.cr || 0), 0)}학점)`;
   }).join("; ");
   if (schedule.length > 1500) schedule = schedule.slice(0, 1500) + "…";   // GET 쿼리 길이 제한 대비
+  let takenList = takenUnique().map(c => COURSE[c]?.n || c).join(", ");
+  if (takenList.length > 1000) takenList = takenList.slice(0, 1000) + "…";
   const payload = {
     timestamp: new Date().toISOString(),
     dept: deptName(S.dept), adm: S.adm, gradeSem: `${S.grade}학년 ${S.sem}학기`,
-    takenCount: takenUnique().length, takenCredits: takenCredits(),
+    takenCount: takenUnique().length, takenCredits: takenCredits(), takenList,
     job: j.n, selfEval: j.show.map(k => `${compName(k)}:${S.self[k] ?? "-"}`).join(", "),
     semCount: plan.length, recCredits, kmCount,
     schedule, excludedCount: S.excluded.length,

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SSLecture 추천 평가</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --violet:#6C47FF; --violet-deep:#4B2FD1; --violet-tint:#F1EDFF; --violet-line:#DCD3FF;
+  --teal:#0E9384; --teal-tint:#E3F6F3; --amber:#C27C0E; --amber-tint:#FDF3E1; --star:#F5A524;
+  --bg:#F5F4FA; --surface:#FFFFFF; --surface-2:#FAF9FD;
+  --ink:#1D1A2B; --ink-2:#4A4760; --muted:#7A7790; --line:#E7E5F0; --danger:#D92D20;
+  --shadow:0 1px 2px rgba(29,26,43,.04),0 8px 24px rgba(76,56,180,.06);
+  --r-lg:22px; --r-md:14px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 120px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:24px}
+.hero{background:var(--violet);color:#fff;border-radius:var(--r-lg);padding:26px 26px 22px}
+.hero .kicker{font-size:13px;font-weight:600;opacity:.85;margin:0 0 6px}
+.hero h1{font-size:24px;margin:0 0 8px;letter-spacing:-.01em}
+.hero p{margin:0;opacity:.92;font-size:14px}
+.profile{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.profile span{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+h2{font-size:18px;margin:0 0 4px}
+.lede{color:var(--muted);margin:0 0 14px;font-size:14px}
+.hint{font-size:12.5px;color:var(--muted)}
+.req{color:var(--danger);font-weight:700}
+
+.term-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--line)}
+.term-h:first-of-type{border-top:0;margin-top:6px;padding-top:0}
+.term-h b{font-size:15.5px}
+
+.item{border:1.5px solid var(--line);border-radius:var(--r-md);padding:16px;margin-top:10px;transition:border-color .15s}
+.item.done{border-color:var(--violet-line)}
+.item.missing{border-color:var(--danger);background:#FFF8F7}
+.item-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.nm{font-weight:700;font-size:16px}
+.nm a{color:inherit}
+.meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.kind{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--violet-tint);color:var(--violet)}
+.kind.km{background:var(--teal-tint);color:var(--teal)}
+.why{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.why b{color:var(--ink)}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--violet-tint);color:var(--violet);margin:2px 4px 2px 0}
+.tag.km{background:var(--teal-tint);color:var(--teal)}
+.tag.plain{background:var(--surface);color:var(--ink-2);border:1px solid var(--line)}
+
+.q{margin-top:12px}
+.q-label{font-size:13.5px;font-weight:600;margin-bottom:6px;display:block}
+.stars{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.star{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;font-size:26px;line-height:1;color:#D9D6E5;transition:transform .08s,color .1s}
+.star:hover{transform:scale(1.08)}
+.star.on{color:var(--star)}
+.star:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+.star-text{margin-left:8px;font-size:13px;font-weight:600;color:var(--ink-2);min-width:70px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--surface)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;outline:none}
+.input:focus,textarea:focus{border-color:var(--violet)}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+.count{text-align:right;font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.overall .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.overall .row:first-of-type{border-top:0}
+.overall .row.missing .q-label{color:var(--danger)}
+.overall .q-label{margin:0}
+.overall .sub{font-size:12.5px;color:var(--muted);font-weight:400;display:block}
+@media (max-width:560px){.overall .row{grid-template-columns:1fr}}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:10}
+.bar-in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.prog{flex:1;min-width:0}
+.prog-t{font-size:12.5px;color:var(--ink-2);font-weight:600;margin-bottom:5px}
+.prog-b{height:7px;border-radius:7px;background:var(--line);overflow:hidden}
+.prog-b i{display:block;height:100%;width:0;background:var(--violet);border-radius:7px;transition:width .2s}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:12px;font-weight:700;font-size:14.5px;text-decoration:none}
+.btn-primary{background:var(--violet);color:#fff}
+.btn-primary:hover{background:var(--violet-deep)}
+.btn-primary[aria-disabled="true"]{opacity:.5;cursor:progress}
+.btn-ghost{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.notice{font-size:13px;color:var(--amber);background:var(--amber-tint);border-radius:10px;padding:10px 14px}
+.error{font-size:13px;color:var(--danger);background:#FEF3F2;border-radius:10px;padding:10px 14px}
+.center{text-align:center;padding:40px 24px}
+.center .big{font-size:44px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" tabindex="-1"></main>
+<div class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <div class="prog"><div class="prog-t" id="progT"></div><div class="prog-b"><i id="progB"></i></div></div>
+    <button class="btn btn-primary" id="submit" type="button">평가 제출하기</button>
+  </div>
+</div>
+<script>
+/* ======================================================================
+   SSLecture 사용자 평가
+   - index.html의 '학기별 수강 계획' 화면에 도달하면 추천 결과가 localStorage("sslecture_eval")에 저장되고,
+     이 페이지가 그 결과를 읽어 강좌별 별점·전체 평가·의견을 받습니다.
+   - 제출하면 구글 시트(Apps Script 웹앱)로 보냅니다. 설정 방법: evaluation/README.md
+   ====================================================================== */
+const EVAL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxrAspyjrws4Eocb0SBCt5Opzva8CUUcVbxJ88nrbLdjt1r9vxb5ux44w-DdZ8-IqgWIQ/exec";   // Apps Script 웹앱 URL(…/exec)을 붙여넣으세요. 비어 있으면 제출되지 않습니다.
+
+const SNAP_KEY = "sslecture_eval", DRAFT_KEY = "sslecture_eval_draft", DONE_KEY = "sslecture_eval_done";
+const STAR_TEXT = ["", "전혀 아니에요", "아니에요", "보통이에요", "그래요", "매우 그래요"];
+const LOW_REASONS = ["희망 직무와 관련 없음", "이미 들었거나 아는 내용", "난이도·학년이 안 맞음", "관심 없는 분야", "학기·시간표가 안 맞음", "기타"];
+const OVERALL = [
+  {id: "satisfaction", q: "추천 결과에 전반적으로 만족하나요?"},
+  {id: "relevance", q: "추천 강좌가 희망 직무를 준비하는 데 도움이 될 것 같나요?"},
+  {id: "explain", q: "왜 이 강좌가 추천됐는지 이해하기 쉬웠나요?", sub: "추천 이유(역량·보완·적합도) 표시"},
+  {id: "intent", q: "실제 수강신청할 때 이 추천을 참고할 생각이 있나요?"},
+  {id: "usability", q: "사이트를 이용하기 편했나요?", sub: "정보 입력부터 수강 계획까지"},
+];
+const TEXTS = [
+  {id: "good", q: "좋았던 점", ph: "예: 직무에 필요한 역량을 알 수 있어서 좋았어요"},
+  {id: "bad", q: "아쉬운 점", ph: "예: 추천 강좌가 너무 비슷했어요, 이미 들은 과목이 나왔어요"},
+  {id: "suggest", q: "추가되면 좋을 기능이나 기타 의견", ph: "자유롭게 적어 주세요"},
+];
+const MAX_TEXT = 1000;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} },
+};
+/* 같은 추천 결과인지 판별하는 키(직무 + 추천 강좌 목록) */
+const snapKey = s => s ? [s.dept, s.adm, s.job, s.items.map(x => x.kind + x.code + x.term).join(",")].join("|") : "";
+
+const SNAP = store.get(SNAP_KEY);
+const KEY = snapKey(SNAP);
+let A = (() => { const d = store.get(DRAFT_KEY); return d && d.key === KEY ? d : {key: KEY, items: {}, overall: {}, text: {}}; })();
+let showMissing = false, sending = false;
+const itemId = x => `${x.kind}|${x.term}|${x.code}`;
+const saveDraft = () => store.set(DRAFT_KEY, A);
+
+/* ---------- 화면 ---------- */
+function starsHtml(group, value, label){
+  return `<div class="stars" role="radiogroup" aria-label="${esc(label)}">
+    ${[1,2,3,4,5].map(v => `<button type="button" class="star ${value >= v ? "on" : ""}" role="radio" aria-checked="${value === v}"
+      aria-label="${v}점 ${STAR_TEXT[v]}" data-star="${esc(group)}" data-v="${v}">★</button>`).join("")}
+    <span class="star-text">${value ? `${value}점 · ${STAR_TEXT[value]}` : ""}</span></div>`;
+}
+function itemHtml(x, n){
+  const id = itemId(x), a = A.items[id] || {}, km = x.kind === "K-MOOC";
+  const miss = showMissing && !a.star;
+  const name = x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name);
+  return `<div class="item ${a.star ? "done" : ""} ${miss ? "missing" : ""}" id="it-${n}">
+    <div class="item-top"><div><div class="nm">${name}</div><div class="meta">${esc(x.info)}</div></div>
+      <span class="kind ${km ? "km" : ""}">${esc(x.kind)}</span></div>
+    <div class="why"><b>추천 이유</b> ${x.comps.length ? x.comps.map(c => `<span class="tag ${km ? "km" : ""}">${esc(c)}</span>`).join("") + " 역량 보완" : "직무 스킬 관련"}
+      ${x.track ? ` · <b>${esc(x.track)}</b> 남은 과목` : ""}
+      ${x.skills.length ? `<div style="margin-top:4px">배우는 직무 스킬: ${x.skills.map(s => `<span class="tag plain">${esc(s)}</span>`).join("")}</div>` : ""}</div>
+    <div class="q"><span class="q-label">이 강좌 추천이 나에게 적절한가요? <span class="req">*</span></span>
+      ${starsHtml(id, a.star || 0, `${x.name} 추천 적절성`)}</div>
+    ${a.star && a.star <= 3 ? `<div class="q"><span class="q-label">아쉬운 이유를 골라 주세요 <span class="hint">(여러 개 선택 가능)</span></span>
+      <div class="chips">${LOW_REASONS.map(r => `<button type="button" class="chip" data-reason="${esc(id)}" data-r="${esc(r)}" aria-pressed="${(a.reasons || []).includes(r)}">${esc(r)}</button>`).join("")}</div></div>` : ""}
+    <div class="q"><label class="q-label" for="c-${n}">한 줄 의견 <span class="hint">(선택)</span></label>
+      <input class="input" id="c-${n}" data-comment="${esc(id)}" maxlength="300" value="${esc(a.comment || "")}" placeholder="이 강좌 추천에 대해 하고 싶은 말"></div>
+  </div>`;
+}
+function render(){
+  const app = document.getElementById("app");
+  const bar = document.getElementById("bar");
+  if (!SNAP || !SNAP.items?.length){
+    bar.hidden = true;
+    app.innerHTML = `<section class="card center"><div class="big">🗂️</div><h2>먼저 강좌 추천을 받아 주세요</h2>
+      <p class="lede">추천 사이트에서 정보를 입력하고 <b>학기별 수강 계획</b> 화면까지 가면 평가할 강좌가 준비돼요.<br>같은 기기, 같은 브라우저에서 열어 주세요.</p>
+      <a class="btn btn-primary" href="index.html">추천 받으러 가기</a></section>`;
+    return;
+  }
+  if (store.get(DONE_KEY) === KEY){
+    bar.hidden = true;
+    app.innerHTML = `<section class="card center"><div class="big">💜</div><h2>평가해 주셔서 고마워요</h2>
+      <p class="lede">응답이 저장됐어요. 이 추천 결과에 대한 평가는 이미 제출했어요.<br>정보를 바꿔 새 추천을 받으면 다시 평가할 수 있어요.</p>
+      <a class="btn btn-ghost" href="index.html">추천 사이트로 돌아가기</a></section>`;
+    return;
+  }
+  bar.hidden = false;
+  const terms = [...new Set(SNAP.items.map(x => x.term))];
+  let n = 0;
+  app.innerHTML = `
+  <section class="hero">
+    <p class="kicker">SSLecture 사용자 평가</p>
+    <h1>추천받은 강좌를 평가해 주세요</h1>
+    <p>강좌마다 추천이 적절했는지 별점을 매기고, 마지막에 전체 평가와 의견을 남겨 주세요. 5분 정도 걸려요. 이름 등 개인정보는 받지 않아요.</p>
+    <div class="profile"><span>${esc(SNAP.dept)}</span><span>${esc(SNAP.adm)}학번</span><span>${esc(SNAP.gradeSem)}</span><span>희망 직무: ${esc(SNAP.job)}</span></div>
+  </section>
+  ${EVAL_WEBHOOK_URL ? "" : `<div class="notice">관리자 안내: 아직 구글 시트 주소(EVAL_WEBHOOK_URL)가 설정되지 않아 제출이 저장되지 않아요.</div>`}
+  <section class="card">
+    <h2>1. 추천 강좌 평가</h2>
+    <p class="lede">추천 강좌 ${SNAP.items.length}개(교내 ${SNAP.items.filter(x => x.kind === "교내").length}, K-MOOC ${SNAP.items.filter(x => x.kind === "K-MOOC").length})예요. 3점 이하를 주면 이유를 고를 수 있어요.</p>
+    ${terms.map(t => { const list = SNAP.items.filter(x => x.term === t);
+      return `<div class="term-h"><b>${esc(t.replace("-", "년 "))}학기</b><span class="hint">${list[0].grade}학년 · ${list.length}개</span></div>
+        ${list.map(x => itemHtml(x, n++)).join("")}`; }).join("")}
+  </section>
+  <section class="card overall">
+    <h2>2. 전체 평가</h2>
+    <p class="lede">추천 결과와 사이트 전체에 대해 알려 주세요.</p>
+    ${OVERALL.map(o => `<div class="row ${showMissing && !A.overall[o.id] ? "missing" : ""}" id="ov-${o.id}">
+      <span class="q-label">${esc(o.q)} <span class="req">*</span>${o.sub ? `<span class="sub">${esc(o.sub)}</span>` : ""}</span>
+      ${starsHtml("ov:" + o.id, A.overall[o.id] || 0, o.q)}</div>`).join("")}
+  </section>
+  <section class="card">
+    <h2>3. 의견</h2>
+    <p class="lede">자유롭게 적어 주세요. 선택 항목이지만 추천을 개선하는 데 가장 큰 도움이 돼요.</p>
+    ${TEXTS.map(t => `<div class="q"><label class="q-label" for="t-${t.id}">${esc(t.q)}</label>
+      <textarea id="t-${t.id}" data-text="${t.id}" maxlength="${MAX_TEXT}" placeholder="${esc(t.ph)}">${esc(A.text[t.id] || "")}</textarea>
+      <div class="count" id="cnt-${t.id}">${(A.text[t.id] || "").length}/${MAX_TEXT}</div></div>`).join("")}
+  </section>
+  <div id="msg"></div>`;
+  progress();
+}
+function progress(){
+  const total = SNAP.items.length + OVERALL.length;
+  const done = SNAP.items.filter(x => A.items[itemId(x)]?.star).length + OVERALL.filter(o => A.overall[o.id]).length;
+  document.getElementById("progT").textContent = `필수 항목 ${done}/${total} 완료`;
+  document.getElementById("progB").style.width = `${done / total * 100}%`;
+  return {done, total};
+}
+function keepScroll(fn){ const y = window.scrollY; fn(); window.scrollTo({top: y}); }
+
+/* ---------- 입력 ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.star){
+    const g = t.dataset.star, v = +t.dataset.v;
+    if (g.startsWith("ov:")) A.overall[g.slice(3)] = v;
+    else { const a = A.items[g] ||= {}; a.star = v; if (v > 3) delete a.reasons; }
+    saveDraft(); keepScroll(render);
+    document.querySelector(`[data-star="${CSS.escape(g)}"][data-v="${v}"]`)?.focus({preventScroll: true});
+    return;
+  }
+  if (t.dataset.reason){
+    const a = A.items[t.dataset.reason] ||= {}, r = t.dataset.r;
+    a.reasons = (a.reasons || []).includes(r) ? a.reasons.filter(x => x !== r) : [...(a.reasons || []), r];
+    t.setAttribute("aria-pressed", a.reasons.includes(r)); saveDraft(); return;
+  }
+  if (t.id === "submit") submit();
+});
+/* 별점: 방향키로도 고를 수 있게 */
+document.addEventListener("keydown", e => {
+  const t = e.target.closest?.(".star"); if (!t || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
+  e.preventDefault();
+  const v = Math.min(5, Math.max(1, +t.dataset.v + (e.key === "ArrowRight" ? 1 : -1)));
+  document.querySelector(`[data-star="${CSS.escape(t.dataset.star)}"][data-v="${v}"]`)?.click();
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.comment){ (A.items[t.dataset.comment] ||= {}).comment = t.value; saveDraft(); }
+  if (t.dataset.text){ A.text[t.dataset.text] = t.value; document.getElementById("cnt-" + t.dataset.text).textContent = `${t.value.length}/${MAX_TEXT}`; saveDraft(); }
+});
+
+/* ---------- 제출 (구글 시트) ----------
+   Apps Script 웹앱은 302 리다이렉트를 거쳐 POST 본문이 사라질 수 있어 GET으로 보냅니다.
+   JSONP(callback)로 받아서 실제로 저장됐는지 확인합니다. 응답 1행 + 강좌별 1행씩 보냅니다. */
+function jsonp(params){
+  return new Promise((resolve, reject) => {
+    const cb = "__eval_cb_" + Math.random().toString(36).slice(2);
+    const s = document.createElement("script");
+    const timer = setTimeout(() => { cleanup(); reject(new Error("timeout")); }, 20000);
+    function cleanup(){ clearTimeout(timer); delete window[cb]; s.remove(); }
+    window[cb] = res => { cleanup(); res && res.ok ? resolve(res) : reject(new Error(res?.error || "fail")); };
+    s.onerror = () => { cleanup(); reject(new Error("network")); };
+    s.src = `${EVAL_WEBHOOK_URL}?${new URLSearchParams({...params, callback: cb})}`;
+    document.head.appendChild(s);
+  });
+}
+async function withRetry(fn, n = 2){ for (let i = 0; ; i++){ try { return await fn(); } catch(e){ if (i >= n) throw e; await new Promise(r => setTimeout(r, 800 * (i + 1))); } } }
+function setMsg(html){ const m = document.getElementById("msg"); if (m) m.innerHTML = html; }
+
+async function submit(){
+  if (sending) return;
+  const {done, total} = progress();
+  if (done < total){
+    showMissing = true; render();
+    const first = document.querySelector(".item.missing, .row.missing");
+    first?.scrollIntoView({behavior: "smooth", block: "center"});
+    setMsg(`<div class="error">별점을 매기지 않은 항목이 ${total - done}개 있어요. 빨간색으로 표시된 곳을 채워 주세요.</div>`);
+    return;
+  }
+  if (!EVAL_WEBHOOK_URL){ setMsg(`<div class="error">구글 시트 주소가 설정되지 않아 제출할 수 없어요. (관리자: eval.html의 EVAL_WEBHOOK_URL)</div>`); return; }
+  sending = true;
+  const btn = document.getElementById("submit");
+  btn.setAttribute("aria-disabled", "true"); btn.textContent = "제출하는 중…";
+  /* 중간에 실패해 다시 눌러도 같은 응답 ID를 쓰고, 이미 저장된 행은 다시 보내지 않음(중복 방지) */
+  const rid = A.rid ||= (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).slice(0, 13);
+  const sent = new Set(A.sent || []);
+  const now = new Date().toISOString();
+  const stars = SNAP.items.map(x => A.items[itemId(x)].star);
+  const avg = list => list.length ? (list.reduce((a, b) => a + b, 0) / list.length).toFixed(2) : "";
+  const byKind = k => SNAP.items.filter(x => x.kind === k).map(x => A.items[itemId(x)].star);
+  const response = {
+    sheet: "응답", response_id: rid, submitted_at: now, recommended_at: SNAP.createdAt,
+    dept: SNAP.dept, adm: SNAP.adm, grade_sem: SNAP.gradeSem, job: SNAP.job, self_eval: SNAP.selfEval,
+    taken_count: SNAP.takenCount, taken_credits: SNAP.takenCredits,
+    item_count: SNAP.items.length, star_avg: avg(stars), star_avg_school: avg(byKind("교내")), star_avg_kmooc: avg(byKind("K-MOOC")),
+    ...Object.fromEntries(OVERALL.map(o => ["q_" + o.id, A.overall[o.id]])),
+    good: (A.text.good || "").trim(), bad: (A.text.bad || "").trim(), suggest: (A.text.suggest || "").trim(),
+  };
+  const rows = SNAP.items.map((x, i) => { const a = A.items[itemId(x)];
+    return {sheet: "강좌평가", response_id: rid, submitted_at: now, job: SNAP.job, dept: SNAP.dept, no: i + 1,
+      kind: x.kind, term: x.term, code: x.code, name: x.name, rec_score: x.score, r: x.r, f: x.f, track: x.track,
+      comps: x.comps.join(", "), skills: x.skills.join(", "),
+      star: a.star, reasons: (a.reasons || []).join(", "), comment: (a.comment || "").trim()}; });
+  try {
+    const mark = k => { sent.add(k); A.sent = [...sent]; saveDraft(); };
+    if (!sent.has("응답")){ await withRetry(() => jsonp(response)); mark("응답"); }
+    const todo = rows.filter(r => !sent.has("강좌" + r.no));
+    for (let i = 0; i < todo.length; i += 3)
+      await Promise.all(todo.slice(i, i + 3).map(r => withRetry(() => jsonp(r)).then(() => mark("강좌" + r.no))));
+    store.set(DONE_KEY, KEY); store.del(DRAFT_KEY);
+    render(); window.scrollTo({top: 0});
+  } catch(e){
+    setMsg(`<div class="error">제출하지 못했어요(${esc(e.message)}). 인터넷 연결을 확인하고 다시 눌러 주세요. 입력한 내용은 그대로 남아 있어요.</div>`);
+  } finally {
+    sending = false; btn.removeAttribute("aria-disabled"); btn.textContent = "평가 제출하기";
+  }
+}
+render();
+</script>
+</body>
+</html>

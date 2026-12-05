@@ -166,6 +166,8 @@ select:focus,.input:focus{border-color:var(--violet);outline:none}
 .reason.teal .tag{background:var(--teal)}
 .reason.teal .tag.plain{background:var(--surface);color:var(--ink-2);border-color:#BFE6E0}
 .rec .track-tag{background:var(--violet-deep);color:#fff}
+.eval-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border:1.5px solid var(--violet-line);background:var(--violet-tint)}
+a.btn{text-decoration:none}
 .rec .desc{font-size:12.5px;color:var(--muted);margin-top:6px;max-width:62ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .section-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
 .formula{font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
@@ -990,6 +992,11 @@ function pageTT(plan){
           <span>${[esc(x.m.org), x.m.st ? `${x.m.st} ~ ${x.m.en}` : ""].filter(Boolean).join(", ")}</span></li>`).join("")}</ul></div>` : ""}
     </div>`).join("")}
   </section>
+  <section class="card no-print eval-cta">
+    <div><h2 style="font-size:17px;margin:0 0 4px">추천 결과를 평가해 주세요</h2>
+      <p class="lede" style="margin:0">추천받은 강좌마다 별점을 매기고, 아쉬운 점을 남겨 주시면 추천을 개선하는 데 쓰여요. 5분 정도 걸려요.</p></div>
+    <a class="btn btn-primary" href="eval.html">추천 평가하기 →</a>
+  </section>
   <div class="footer-nav no-print"><button class="btn btn-ghost" data-go="sem${plan.length - 1}">이전</button>
     <button class="btn btn-ghost" data-go="info">입력 정보 바꾸기</button></div>`;
 }
@@ -1006,7 +1013,31 @@ function render(){
   else if (S.page === "job") m.innerHTML = pageJob();
   else if (S.page === "self") m.innerHTML = pageSelf();
   else if (S.page.startsWith("sem")) m.innerHTML = pageSem(plan, +S.page.slice(3));
-  else if (S.page === "tt") m.innerHTML = pageTT(plan);
+  else if (S.page === "tt"){ m.innerHTML = pageTT(plan); saveEvalSnapshot(plan); }
+}
+/* 사용자 평가(eval.html)로 넘길 추천 결과. 같은 사이트라 localStorage로 전달 */
+function saveEvalSnapshot(plan){
+  const j = jobOf(); if (!j) return;
+  const snap = {
+    v: 1, createdAt: new Date().toISOString(),
+    dept: deptName(S.dept), adm: S.adm, gradeSem: `${S.grade}학년 ${S.sem}학기`,
+    job: j.n, selfEval: j.show.map(k => `${compName(k)}:${S.self[k] ?? "-"}`).join(", "),
+    takenCount: takenUnique().length, takenCredits: takenCredits(),
+    items: plan.flatMap(sm => [
+      ...sm.picks.filter(x => !S.excluded.includes(x.c.c)).map(x => ({
+        kind: "교내", term: `${sm.year}-${sm.sem}`, grade: sm.grade, code: x.c.c, name: x.c.n, cr: x.c.cr || "",
+        info: [x.c.c, x.c.cr ? x.c.cr + "학점" : "", x.c.t || ""].filter(Boolean).join(", "),
+        score: Math.round(x.s * 100), r: Math.round(x.r * 100), f: Math.round(x.f * 100),
+        track: x.track ? x.track.map(t => D.tracks[t].n).join(", ") : "",
+        comps: j.k.filter(k => x.c.k.includes(k)).map(compName), skills: x.skills || [],
+        desc: (x.c.d || "").slice(0, 300)})),
+      ...sm.km.map(x => ({
+        kind: "K-MOOC", term: `${sm.year}-${sm.sem}`, grade: sm.grade, code: x.m.c, name: x.m.n, cr: "",
+        info: [x.m.org, x.m.w ? x.m.w + "주" : "", x.m.lv].filter(Boolean).join(", "), url: x.m.url,
+        score: Math.round(x.s * 100), r: Math.round(x.r * 100), f: Math.round(x.f * 100), track: "",
+        comps: j.k.filter(k => x.m.k.includes(k)).map(compName), skills: x.skills || [], desc: ""}))]),
+  };
+  try { localStorage.setItem("sslecture_eval", JSON.stringify(snap)); } catch(e){}
 }
 function refreshCourses(){            // 체크하면 트랙 진행·목록·프로필이 함께 바뀌므로 화면 전체를 다시 그림
   const y = window.scrollY; render(); window.scrollTo({top: y});

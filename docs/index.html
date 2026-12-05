@@ -606,6 +606,36 @@ function buildPlan(){
   });
 }
 
+/* ---------- 추천 결과 기록 (구글 시트) ----------
+   1) 구글 시트를 만들고 Apps Script 웹앱으로 배포한 뒤, 그 웹앱 URL을 아래에 붙여넣으세요.
+   2) URL을 비워 두면(기본값) 아무 것도 전송하지 않습니다. */
+const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw1Z-ovZibw8eFwfTBI6mZlA-_Vyi85nN-vT3wTl18SORJ781IgzAERXWooE_afFqusCA/exec";
+function logRecommendation(){
+  if (!SHEET_WEBHOOK_URL) return;
+  const j = jobOf(); if (!j) return;
+  const plan = buildPlan();
+  const recCredits = plan.reduce((a, sm) => a + sm.picks.filter(x => !S.excluded.includes(x.c.c)).reduce((b, x) => b + (x.c.cr || 0), 0), 0);
+  const kmCount = plan.reduce((a, sm) => a + sm.km.length, 0);
+  let schedule = plan.map(sm => {
+    const on = sm.picks.filter(x => !S.excluded.includes(x.c.c));
+    return `${sm.year}-${sm.sem}(${sm.grade}학년): ${on.map(x => x.c.n).join("/") || "-"} (${on.reduce((a, x) => a + (x.c.cr || 0), 0)}학점)`;
+  }).join("; ");
+  if (schedule.length > 1500) schedule = schedule.slice(0, 1500) + "…";   // GET 쿼리 길이 제한 대비
+  const payload = {
+    timestamp: new Date().toISOString(),
+    dept: deptName(S.dept), adm: S.adm, gradeSem: `${S.grade}학년 ${S.sem}학기`,
+    takenCount: takenUnique().length, takenCredits: takenCredits(),
+    job: j.n, selfEval: j.show.map(k => `${compName(k)}:${S.self[k] ?? "-"}`).join(", "),
+    semCount: plan.length, recCredits, kmCount,
+    schedule, excludedCount: S.excluded.length,
+  };
+  /* Apps Script 웹앱(exec)은 내부적으로 302 리다이렉트를 거치는데, POST는 리다이렉트를 따라가며
+     본문(body)이 사라져 버려(브라우저 표준 동작) doPost가 호출되지 않는다. GET + 쿼리스트링은
+     리다이렉트에도 쿼리가 그대로 남으므로 이 방식을 쓴다. */
+  const qs = new URLSearchParams(payload).toString();
+  fetch(`${SHEET_WEBHOOK_URL}?${qs}`, { method: "GET", mode: "no-cors" }).catch(() => {});
+}
+
 /* ---------- 화면 ---------- */
 const PAGES_INPUT = [
   {id:"info", t:"기본 정보", s:"학과·학번"},
@@ -621,7 +651,11 @@ function reachable(id){
   if (!S.job) return false;
   return true;
 }
-function go(id){ if (!reachable(id)) return; S.page = id; save(); render(); document.getElementById("main").focus({preventScroll:true}); window.scrollTo({top:0}); }
+function go(id){
+  if (!reachable(id)) return;
+  if (id === "tt" && S.page !== "tt") logRecommendation();   // 수강 계획에 처음 도달할 때 세션 요약 1행 기록
+  S.page = id; save(); render(); document.getElementById("main").focus({preventScroll:true}); window.scrollTo({top:0});
+}
 
 function renderNav(plan){
   const order = ["info","courses","job","self"];

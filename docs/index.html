@@ -419,12 +419,14 @@ async function loadData(){
   COURSE = Object.fromEntries(D.courses.map(c => [c.c, c]));
 }
 const SELF_TOP = 4;        // 자기평가에 보여 줄 직무 핵심 역량 개수 (직무마다 역량 수가 달라도 상위 4개로 통일)
-const TRACK_BONUS = 0.3;   // 진행 중인 트랙(희망 직무와 연결된 트랙)의 남은 과목에 더하는 점수
-const TRACK_BONUS_OTHER = 0.1;   // 직무와 연결되지 않은 트랙의 남은 과목 (직무 역량과 관련 있을 때만)
-const SKILL_BONUS = 0.5;   // 강좌가 그 역량의 직무 스킬까지 배우면 역량 가중치의 50% 추가
+const TRACK_BONUS = 0.3;   // 진행 중인 트랙(희망 직무와 연결된 트랙)의 남은 과목: 점수 ×1.3
+const TRACK_BONUS_OTHER = 0.1;   // 직무와 연결되지 않은 트랙의 남은 과목: ×1.1 (직무 역량과 관련 있을 때만)
+const SKILL_BONUS = 0.1;   // 강좌가 겹치는 역량의 직무 스킬까지 배우면 점수 ×1.1
 const LOOSE_SKILL_BONUS = 0.03;   // 역량은 안 겹치지만 직무 스킬을 배울 때(강좌당 한 번)
 const MIN_R = 0.03;        // 역량 보완 점수가 이보다 낮으면 추천하지 않음(트랙 남은 과목은 예외)
-const TOTAL_GRAD = 130, TARGET_CREDIT = 15, MAX_CREDIT = 18, ALPHA = 0.8, BETA = 0.2;
+const TOTAL_GRAD = 130, TARGET_CREDIT = 15, MAX_CREDIT = 18;
+const FIT_BASE = 0.7, FIT_W = 0.3;   // 적합도 배수 = 0.7 + 0.3 × F (F가 0이어도 0.7배, 1이면 1배)
+const pts = s => Math.min(100, Math.round(s * 100));   // 화면 점수(최대 100). 정렬은 배수를 곱한 원래 값으로
 
 /* ---------- 상태 ---------- */
 function defaultNext(){
@@ -582,29 +584,33 @@ function buildPlan(){
     const sumG = Object.values(g).reduce((a, b) => a + b, 0);
     /* 역량 가중치 = 취약도 g × 채용공고 요구 비율 w */
     const W = k => g[k] * (j.w?.[k] ?? 1);
-    const sumW = j.k.reduce((a, k) => a + W(k), 0);
-    /* 역량 보완 점수 + 스킬 가산점: 강좌가 태그한 역량에서 그 역량의 직무 스킬을 배우면 가산,
-       역량은 안 겹쳐도 직무 스킬을 배우면 한 번만 작게 가산 (matching/README 규칙) */
+    const Wtop = j.k.map(W).sort((a, b) => b - a);
+    /* 역량 보완 점수 R = 강좌 태그 중 직무 역량과 겹치는 것의 가중치 합 ÷ 강좌 태그 수만큼의 상위 역량 가중치 합.
+       "같은 개수의 역량을 가르치는 이상적인 강좌"에 얼마나 가까운지(0~1). 겹치는 역량의 직무 스킬까지 배우면 sb = true(점수 ×1.1).
+       역량은 안 겹쳐도 직무 스킬을 배우면 R에 작게 가산 (matching/README 규칙) */
     const R = (tags, skills = []) => {
-      let base = 0, bonus = 0; const hit = new Set();
+      let base = 0, sb = false; const hit = new Set();
+      const den = Wtop.slice(0, Math.max(1, tags.length)).reduce((a, b) => a + b, 0) || 1;
       j.k.forEach(k => { if (!tags.includes(k)) return; base += W(k);
-        const m = skills.filter(s => j.sk[k]?.has(s)); if (m.length){ bonus += W(k) * SKILL_BONUS; m.forEach(s => hit.add(s)); } });
+        const m = skills.filter(s => j.sk[k]?.has(s)); if (m.length){ sb = true; m.forEach(s => hit.add(s)); } });
       let loose = 0;
       if (!hit.size){ const m = skills.filter(s => j.allSk.has(s)); if (m.length){ loose = LOOSE_SKILL_BONUS; m.forEach(s => hit.add(s)); } }
-      return {r: Math.min(1, (base + bonus) / sumW + loose), skills: [...hit]};
+      return {r: Math.min(1, base / den + loose), sb, skills: [...hit]};
     };
+    /* 추천 점수 S = R × 적합도 배수 × 트랙 배수 × 스킬 배수. R이 0이면 S도 0 */
+    const score = (r, f, tb, sb) => r * (FIT_BASE + FIT_W * f) * (1 + tb) * (sb ? 1 + SKILL_BONUS : 1);
     /* 학습 적합도: 학년이 맞을수록, 우리 학과(또는 단과대 공통) 과목일수록 높음 */
     const own = c => c.od === deptName(S.dept) || c.od === "IT융합대학 공통" ? 1 : c.other ? 0.6 : 0.8;
     const F = c => (c.g == null ? 0.5 : c.g === sm.grade ? 1 : c.g < sm.grade ? 0.75 : 0.3) * own(c);
     const cand = deptCourses()
       .filter(c => c.op && c.s && !blocked(c) && (c.g == null || c.g <= sm.grade + 1)
         && (offered ? c.c in offered : semesterMatch(c, sm.sem)))
-      .map(c => { const {r, skills} = R(c.k, c.sk), f = F(c);
+      .map(c => { const {r, sb, skills} = R(c.k, c.sk), f = F(c);
         /* 진행 중인 트랙의 남은 과목: 희망 직무와 연결된 트랙이면 크게, 아니면 직무 역량과 관련 있을 때만 조금 */
         const tk = trackLeft[c.nk], jobTrack = tk?.some(t => j.tr.includes(t));
         const tb = !tk ? 0 : jobTrack ? TRACK_BONUS : (r >= MIN_R ? TRACK_BONUS_OTHER : 0);
-        return {c, r, f, skills, track: tb ? tk : null, s: ALPHA * r + BETA * f + tb}; })
-      .filter(x => x.r >= MIN_R || x.track)
+        return {c, r, f, tb, sb, skills, track: tb ? tk : null, s: score(r, f, tb, sb)}; })
+      .filter(x => x.r >= MIN_R)
       .sort((a, b) => b.s - a.s);
     const picks = []; let cr = 0;
     for (const x of cand){                       // 점수순이라 같은 이름이면 우리 학과 과목(적합도↑)이 먼저 뽑힘
@@ -613,8 +619,8 @@ function buildPlan(){
       picks.push(x); cr += x.c.cr || 3; take(x.c);
     }
     const km = D.kmooc.filter(m => !usedKm.has(m.c))
-      .map(m => { const {r, skills} = R(m.k, m.sk); return {m, r, skills, f: m.lv === "입문" ? 1 : m.lv === "중급" ? 0.8 : m.lv === "심화" ? 0.6 : 0.8}; })
-      .map(x => ({...x, s: ALPHA * x.r + BETA * x.f}))
+      .map(m => { const {r, sb, skills} = R(m.k, m.sk); return {m, r, sb, skills, f: m.lv === "입문" ? 1 : m.lv === "중급" ? 0.8 : m.lv === "심화" ? 0.6 : 0.8}; })
+      .map(x => ({...x, s: score(x.r, x.f, 0, x.sb)}))
       .filter(x => x.r > 0).sort((a, b) => b.s - a.s).slice(0, 2);
     km.forEach(x => usedKm.add(x.m.c));
     picks.forEach(x => { if (!S.excluded.includes(x.c.c)) x.c.k.forEach(k => { if (k in level) level[k] = Math.min(5, level[k] + 0.75); }); });
@@ -938,12 +944,12 @@ function pageSem(plan, i){
       const off = S.excluded.includes(x.c.c);
       const hit = j.k.filter(k => x.c.k.includes(k));
       return `<div class="rec ${off ? "off" : ""}">
-        <div class="score" title="최종 추천 점수 S"><span><b>${Math.round(x.s * 100)}</b><small>점</small></span></div>
+        <div class="score" title="최종 추천 점수 S"><span><b>${pts(x.s)}</b><small>점</small></span></div>
         <div><div class="nm">${esc(x.c.n)}</div>
           <div class="meta">${x.c.c}, ${x.c.cr || "-"}학점, ${x.c.g ? x.c.g + "학년 " : ""}${esc(x.c.t || "")}</div>
           ${x.track ? `<span class="tag track-tag">${x.track.map(t => esc(D.tracks[t].n)).join(", ")} 남은 과목</span>` : ""}${x.c.other ? `<span class="tag amber">${esc(x.c.mj && x.c.mj !== x.c.od ? x.c.mj : x.c.od)} 개설(전공 인정 여부 확인)</span>` : ""}
           <div class="reason"><div class="reason-lb">추천 이유</div>
-            <div class="why">${hit.map(k => `<span class="tag">${esc(compName(k))}</span>`).join("")} 보완 <span class="pct">${Math.round(x.r * 100)}%</span>, 적합도 <span class="pct">${Math.round(x.f * 100)}%</span></div>
+            <div class="why">${hit.map(k => `<span class="tag">${esc(compName(k))}</span>`).join("")} 보완 <span class="pct">${Math.round(x.r * 100)}%</span> × 적합 <span class="pct">${(FIT_BASE + FIT_W * x.f).toFixed(2)}</span>${x.tb ? ` × 트랙 <span class="pct">${(1 + x.tb).toFixed(1)}</span>` : ""}${x.sb ? ` × 스킬 <span class="pct">${(1 + SKILL_BONUS).toFixed(1)}</span>` : ""}</div>
             ${x.skills?.length ? `<div class="why">직무에서 요구하는 스킬: ${x.skills.map(s => `<span class="tag plain">${esc(s)}</span>`).join("")}</div>` : ""}</div>
           ${x.c.d ? `<p class="desc">${esc(x.c.d)}</p>` : ""}
           ${syllabusHtml(x.c, sm.sem)}</div>
@@ -955,15 +961,15 @@ function pageSem(plan, i){
     <div class="section-h"><h2>K-MOOC 강좌</h2><span class="tag teal">팀 매칭 기준</span></div>
     <p class="lede">학교 수업으로 채우기 어려운 역량을 온라인으로 보완해요. 시간 제약 없이 들을 수 있어요.</p>
     ${sm.km.map(x => `<div class="rec">
-      <div class="score teal"><span><b>${Math.round(x.s * 100)}</b><small>점</small></span></div>
+      <div class="score teal"><span><b>${pts(x.s)}</b><small>점</small></span></div>
       <div><div class="nm">${x.m.url ? `<a href="${esc(x.m.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.m.n)}</a>` : esc(x.m.n)}</div>
         <div class="meta">${[esc(x.m.org), x.m.w ? x.m.w + "주" : "", x.m.lv, x.m.st ? `${x.m.st} ~ ${x.m.en}` : ""].filter(Boolean).join(", ")}</div>
         <div class="reason teal"><div class="reason-lb">추천 이유</div>
-          ${j.k.some(k => x.m.k.includes(k)) ? `<div class="why">${j.k.filter(k => x.m.k.includes(k)).map(k => `<span class="tag teal">${esc(compName(k))}</span>`).join("")} 역량을 보완해요</div>` : ""}
+          ${j.k.some(k => x.m.k.includes(k)) ? `<div class="why">${j.k.filter(k => x.m.k.includes(k)).map(k => `<span class="tag teal">${esc(compName(k))}</span>`).join("")} 보완 <span class="pct">${Math.round(x.r * 100)}%</span> × 난이도 <span class="pct">${(FIT_BASE + FIT_W * x.f).toFixed(2)}</span>${x.sb ? ` × 스킬 <span class="pct">${(1 + SKILL_BONUS).toFixed(1)}</span>` : ""}</div>` : ""}
           ${x.skills?.length ? `<div class="why">직무에서 요구하는 스킬: ${x.skills.map(s => `<span class="tag plain">${esc(s)}</span>`).join("")}</div>` : ""}</div></div><div></div>
     </div>`).join("") || `<div class="empty">추천할 K-MOOC 강좌가 없어요.</div>`}
   </section>
-  <p class="formula">추천 점수 S = ${ALPHA} × 역량 보완 점수 R + ${BETA} × 학습 적합도 F. R은 자기평가 점수가 낮은 역량을 얼마나 채우는지, F는 학년과 개설 학과가 맞는지로 계산해요. 진행 중인 트랙의 남은 과목은 희망 직무와 연결된 트랙이면 ${TRACK_BONUS}점, 아니면 ${TRACK_BONUS_OTHER}점을 더해요.</p>
+  <p class="formula">추천 점수 S = 역량 보완 R × 적합 (${FIT_BASE} + ${FIT_W} × 학습 적합도 F) × 트랙 × 스킬. R은 이 과목이 가진 역량 태그 수만큼의 '지금 가장 필요한 역량'을 기준으로 그중 얼마나 채우는지예요(직무에서 중요하고 자기평가 점수가 낮을수록 큼). F는 학년과 개설 학과가 맞는지예요. 진행 중인 트랙의 남은 과목은 희망 직무와 연결된 트랙이면 ×${1 + TRACK_BONUS}, 아니면 ×${1 + TRACK_BONUS_OTHER}, 겹치는 역량의 직무 스킬까지 배우면 ×${1 + SKILL_BONUS}이에요. 보완이 0이면 추천하지 않아요.</p>
   <div class="footer-nav">
     <button class="btn btn-ghost" data-go="${i === 0 ? "self" : "sem" + (i - 1)}">이전</button>
     <button class="btn btn-primary" data-go="${isLast ? "tt" : "sem" + (i + 1)}">${isLast ? "학기별 수강 계획 보기" : `${plan[i + 1].year}년 ${plan[i + 1].sem}학기 보기`}</button>
@@ -1027,14 +1033,14 @@ function saveEvalSnapshot(plan){
       ...sm.picks.filter(x => !S.excluded.includes(x.c.c)).map(x => ({
         kind: "교내", term: `${sm.year}-${sm.sem}`, grade: sm.grade, code: x.c.c, name: x.c.n, cr: x.c.cr || "",
         info: [x.c.c, x.c.cr ? x.c.cr + "학점" : "", x.c.t || ""].filter(Boolean).join(", "),
-        score: Math.round(x.s * 100), r: Math.round(x.r * 100), f: Math.round(x.f * 100),
+        score: pts(x.s), r: Math.round(x.r * 100), f: Math.round(x.f * 100),
         track: x.track ? x.track.map(t => D.tracks[t].n).join(", ") : "",
         comps: j.k.filter(k => x.c.k.includes(k)).map(compName), skills: x.skills || [],
         desc: (x.c.d || "").slice(0, 300)})),
       ...sm.km.map(x => ({
         kind: "K-MOOC", term: `${sm.year}-${sm.sem}`, grade: sm.grade, code: x.m.c, name: x.m.n, cr: "",
         info: [x.m.org, x.m.w ? x.m.w + "주" : "", x.m.lv].filter(Boolean).join(", "), url: x.m.url,
-        score: Math.round(x.s * 100), r: Math.round(x.r * 100), f: Math.round(x.f * 100), track: "",
+        score: pts(x.s), r: Math.round(x.r * 100), f: Math.round(x.f * 100), track: "",
         comps: j.k.filter(k => x.m.k.includes(k)).map(compName), skills: x.skills || [], desc: ""}))]),
   };
   try { localStorage.setItem("sslecture_eval", JSON.stringify(snap)); } catch(e){}

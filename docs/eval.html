@@ -140,12 +140,13 @@ const store = {
 /* 같은 추천 결과인지 판별하는 키(직무 + 추천 강좌 목록) */
 const snapKey = s => s ? [s.dept, s.adm, s.job, s.items.map(x => x.kind + x.code + x.term).join(",")].join("|") : "";
 
-const EVAL_TOP_N = 5;   // 추천 점수 상위 몇 개 강좌만 평가할지
+const EVAL_TOP = {"교내": 3, "K-MOOC": 3};   // 종류별로 추천 점수 상위 몇 개 강좌만 평가할지
 const SNAP = store.get(SNAP_KEY);
-/* 추천 점수 상위 N개만 평가 (점수가 같으면 원래 순서). 화면에는 학기 순서 그대로 보여 줌 */
+/* 교내·K-MOOC 각각 추천 점수 상위 N개만 평가 (점수가 같으면 원래 순서). 화면에는 학기 순서 그대로 보여 줌 */
 if (SNAP?.items?.length){
   SNAP.totalItems = SNAP.items.length;
-  const top = new Set(SNAP.items.map((x, i) => [x, i]).sort((a, b) => (b[0].score - a[0].score) || (a[1] - b[1])).slice(0, EVAL_TOP_N).map(([x]) => x));
+  const ranked = SNAP.items.map((x, i) => [x, i]).sort((a, b) => (b[0].score - a[0].score) || (a[1] - b[1])).map(([x]) => x);
+  const top = new Set(Object.entries(EVAL_TOP).flatMap(([k, n]) => ranked.filter(x => x.kind === k).slice(0, n)));
   SNAP.items = SNAP.items.filter(x => top.has(x));
 }
 const KEY = snapKey(SNAP);
@@ -209,7 +210,7 @@ function render(){
   ${EVAL_WEBHOOK_URL ? "" : `<div class="notice">관리자 안내: 아직 구글 시트 주소(EVAL_WEBHOOK_URL)가 설정되지 않아 제출이 저장되지 않아요.</div>`}
   <section class="card">
     <h2>1. 추천 강좌 평가</h2>
-    <p class="lede">추천받은 강좌 ${SNAP.totalItems}개 중 추천 점수가 가장 높은 ${SNAP.items.length}개(교내 ${SNAP.items.filter(x => x.kind === "교내").length}, K-MOOC ${SNAP.items.filter(x => x.kind === "K-MOOC").length})만 평가해요. 3점 이하를 주면 이유를 고를 수 있어요.</p>
+    <p class="lede">추천받은 강좌 ${SNAP.totalItems}개 중 교내와 K-MOOC에서 추천 점수가 높은 순으로 ${SNAP.items.length}개(교내 ${SNAP.items.filter(x => x.kind === "교내").length}, K-MOOC ${SNAP.items.filter(x => x.kind === "K-MOOC").length})만 평가해요. 3점 이하를 주면 이유를 고를 수 있어요.</p>
     ${terms.map(t => { const list = SNAP.items.filter(x => x.term === t);
       return `<div class="term-h"><b>${esc(t.replace("-", "년 "))}학기</b><span class="hint">${list[0].grade}학년 · ${list.length}개</span></div>
         ${list.map(x => itemHtml(x, n++)).join("")}`; }).join("")}

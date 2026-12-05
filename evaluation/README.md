@@ -1,7 +1,7 @@
 # 사용자 평가 (docs/eval.html)
 
 추천 사이트(`docs/index.html`)에서 **학기별 수강 계획** 화면까지 가면 맨 아래에 **추천 평가하기** 버튼이 나옵니다.
-누르면 `docs/eval.html`이 열리고, 방금 추천받은 강좌 중 **추천 점수 상위 5개**에 별점을 매긴 뒤 전체 평가와 의견을 남깁니다(개수는 eval.html의 `EVAL_TOP_N`).
+누르면 `docs/eval.html`이 열리고, 방금 추천받은 강좌 중 **교내 상위 3개 + K-MOOC 상위 3개**(추천 점수 순, 총 6개)에 별점을 매긴 뒤 전체 평가와 의견을 남깁니다(개수는 eval.html의 `EVAL_TOP`). 추천된 K-MOOC가 3개보다 적으면 있는 만큼만 평가합니다.
 응답은 구글 시트로 저장됩니다.
 
 ## 평가 항목
@@ -46,11 +46,11 @@
 | response_id, submitted_at, recommended_at, received_at | 응답 ID, 제출 시각, 추천받은 시각, 시트 저장 시각 |
 | dept, adm, grade_sem, job, self_eval | 학과, 학번(입학연도), 다음 학기 학년·학기, 희망 직무, 역량 자기평가 |
 | taken_count, taken_credits | 이수 과목 수, 이수 학점 |
-| item_count, rec_total, star_avg, star_avg_school, star_avg_kmooc | 평가한 강좌 수(상위 5개), 추천받은 전체 강좌 수, 강좌 별점 평균(전체·교내·K-MOOC) |
+| item_count, rec_total, star_avg, star_avg_school, star_avg_kmooc | 평가한 강좌 수(교내 3 + K-MOOC 3), 추천받은 전체 강좌 수, 강좌 별점 평균(전체·교내·K-MOOC) |
 | q_satisfaction, q_relevance, q_explain, q_intent, q_usability | 전체 평가 5문항 (1~5) |
 | good, bad, suggest | 좋았던 점, 아쉬운 점, 추가 기능·기타 의견 |
 
-**강좌평가** (평가한 강좌 1개 = 1행, 추천 점수 상위 5개)
+**강좌평가** (평가한 강좌 1개 = 1행, 교내 3개 + K-MOOC 3개)
 
 | 열 | 내용 |
 |---|---|
